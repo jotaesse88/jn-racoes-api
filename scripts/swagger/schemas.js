@@ -2,12 +2,18 @@ const { z } = require('zod');
 const {
   cadastroProduto,
   atualizacaoProduto,
+  filtrosProduto,
 } = require('../../src/interfaces/validators/produto');
 const {
   cadastroCliente,
   atualizacaoCliente,
+  filtrosCliente,
 } = require('../../src/interfaces/validators/cliente');
-const { registroVenda } = require('../../src/interfaces/validators/venda');
+const {
+  registroVenda,
+  filtrosVenda,
+  filtrosVendasDoCliente,
+} = require('../../src/interfaces/validators/venda');
 
 const referencia = (nome) => ({ $ref: `#/components/schemas/${nome}` });
 const lista = (nome) => ({ type: 'array', items: referencia(nome) });
@@ -21,6 +27,14 @@ const entrada = (schema) =>
   z.toJSONSchema(schema, { io: 'input', target: 'openapi-3.0' });
 
 const uuid = { type: 'string', format: 'uuid' };
+const codigo = {
+  type: 'string',
+  pattern: '^\\d{3,10}$',
+  readOnly: true,
+  description:
+    'Código comercial único e permanente. Gerado automaticamente e exibido com, no mínimo, três dígitos.',
+  example: '001',
+};
 const data = { type: 'string', format: 'date-time' };
 const texto = { type: 'string', minLength: 1 };
 const centavos = {
@@ -54,6 +68,7 @@ const [semDesconto, percentual, porQuantidade] = estrategias;
 const schemas = {
   Produto: objeto({
     id: uuid,
+    codigo,
     ...cadastroProdutoSchema.properties,
     criadoEm: data,
     atualizadoEm: data,
@@ -124,4 +139,11 @@ const schemas = {
   Saude: objeto({ status: { type: 'string', enum: ['ok'] } }),
 };
 
-module.exports = { schemas, referencia, lista, uuid };
+const consultas = {
+  produtos: entrada(filtrosProduto).properties,
+  clientes: entrada(filtrosCliente).properties,
+  vendas: { ...entrada(filtrosVenda).properties, clienteId: uuid },
+  vendasDoCliente: entrada(filtrosVendasDoCliente).properties,
+};
+
+module.exports = { schemas, referencia, lista, uuid, consultas };

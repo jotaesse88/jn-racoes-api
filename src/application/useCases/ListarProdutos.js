@@ -3,8 +3,8 @@ class ListarProdutos {
     this.produtoRepository = produtoRepository;
   }
 
-  executar() {
-    return this.produtoRepository.listar();
+  executar(filtros = {}) {
+    return this.produtoRepository.listar(filtros);
   }
 }
 

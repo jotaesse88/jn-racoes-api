@@ -33,8 +33,12 @@ const produtos = [
     15,
   ],
 ].map(
-  ([id, nome, descricao, categoria, precoCentavos, quantidadeEmEstoque]) => ({
+  (
+    [id, nome, descricao, categoria, precoCentavos, quantidadeEmEstoque],
+    indice,
+  ) => ({
     id,
+    codigo: String(indice + 1).padStart(3, '0'),
     nome,
     descricao,
     categoria,

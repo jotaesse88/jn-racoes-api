@@ -54,7 +54,7 @@ test('lista vendas e busca uma venda pelo ID normalizado', async () => {
   await expect(new ListarVendas(repository).executar()).resolves.toEqual([
     registro,
   ]);
-  expect(repository.listar).toHaveBeenCalledWith();
+  expect(repository.listar).toHaveBeenCalledWith({});
   await expect(new BuscarVenda(repository).executar(' venda ')).resolves.toBe(
     registro,
   );
@@ -64,7 +64,7 @@ test('lista vendas e busca uma venda pelo ID normalizado', async () => {
 test('consulta por cliente e retorna uma lista vazia quando não há histórico', async () => {
   const consultar = new ConsultarVendasPorCliente(repository);
   await expect(consultar.executar(' cliente ')).resolves.toEqual([registro]);
-  expect(repository.consultarPorCliente).toHaveBeenCalledWith('cliente');
+  expect(repository.consultarPorCliente).toHaveBeenCalledWith('cliente', {});
   repository.consultarPorCliente.mockResolvedValue([]);
   await expect(consultar.executar('sem-vendas')).resolves.toEqual([]);
 });

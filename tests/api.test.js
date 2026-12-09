@@ -92,6 +92,7 @@ async function prepararVenda() {
 test('CRUD de produtos mantém preços em centavos e preserva estoque no PUT', async () => {
   await api.get('/api/produtos').expect(200, []);
   const criado = await api.post('/api/produtos').send(produto).expect(201);
+  expect(criado.body.codigo).toBe('001');
   const caminho = `/api/produtos/${criado.body.id}`;
   expect(criado.headers.location).toBe(caminho);
   expect(criado.body).toMatchObject(produto);
@@ -399,4 +400,229 @@ test('os exemplos publicados registram vendas e preservam os valores documentado
       venda: { ...registro.venda, status: 'CANCELADA' },
     });
   }
+});
+
+test('cadastros concorrentes recebem códigos distintos e os excluídos nunca são reutilizados', async () => {
+  const criados = await Promise.all(
+    Array.from({ length: 6 }, (_, indice) =>
+      api
+        .post('/api/produtos')
+        .send({ ...produto, nome: `Produto fictício ${indice}` })
+        .expect(201),
+    ),
+  );
+  const ordenados = criados
+    .map(({ body }) => body)
+    .sort((a, b) => Number(a.codigo) - Number(b.codigo));
+  const primeiroCodigo = Number(ordenados[0].codigo);
+  expect(ordenados.map(({ codigo }) => Number(codigo))).toEqual(
+    Array.from({ length: 6 }, (_, i) => primeiroCodigo + i),
+  );
+
+  const ultimo = ordenados.at(-1);
+  await api.delete(`/api/produtos/${ultimo.id}`).expect(204);
+  const { body: novo } = await api
+    .post('/api/produtos')
+    .send(produto)
+    .expect(201);
+  expect(Number(novo.codigo)).toBe(Number(ultimo.codigo) + 1);
+});
+
+test('filtra produtos por nome parcial, código exato, categoria e limite de estoque', async () => {
+  const { body: silagem } = await api
+    .post('/api/produtos')
+    .send({
+      ...produto,
+      nome: 'Silagem de milho',
+      categoria: 'Rações',
+      quantidadeEmEstoque: 5,
+    })
+    .expect(201);
+  const { body: outra } = await api
+    .post('/api/produtos')
+    .send({
+      ...produto,
+      nome: 'Silagem de sorgo',
+      categoria: 'Rações',
+      quantidadeEmEstoque: 6,
+    })
+    .expect(201);
+  const { body: feno } = await api
+    .post('/api/produtos')
+    .send({
+      ...produto,
+      nome: 'Feno',
+      categoria: 'Volumosos',
+      quantidadeEmEstoque: 0,
+    })
+    .expect(201);
+
+  await api
+    .get('/api/produtos?nome=SILAGEM')
+    .expect(200)
+    .expect(({ body }) => {
+      expect(body).toHaveLength(2);
+      expect(body).toEqual(expect.arrayContaining([silagem, outra]));
+    });
+  await api
+    .get('/api/produtos')
+    .query({ codigo: silagem.codigo })
+    .expect(200, [silagem]);
+  await api
+    .get('/api/produtos')
+    .query({ codigo: String(Number(silagem.codigo)), categoria: 'volumosos' })
+    .expect(200, []);
+  await api
+    .get('/api/produtos')
+    .query({ nome: 'ilagem', categoria: 'racoes', estoqueBaixo: 'true' })
+    .expect(200, [silagem]);
+  await api.get('/api/produtos?estoqueBaixo=false').expect(200, [outra]);
+  await api
+    .get('/api/produtos?estoqueBaixo=true')
+    .expect(200)
+    .expect(({ body }) => {
+      expect(body).toHaveLength(2);
+      expect(body).toEqual(expect.arrayContaining([silagem, feno]));
+    });
+
+  const { body: atualizado } = await api
+    .put(`/api/produtos/${silagem.id}`)
+    .send({ nome: 'Silagem de milho revisada' })
+    .expect(200);
+  expect(atualizado.codigo).toBe(silagem.codigo);
+  await erro(
+    api.put(`/api/produtos/${silagem.id}`).send({ codigo: '999' }),
+    400,
+    'DADOS_INVALIDOS',
+  );
+  await erro(
+    api.post('/api/produtos').send({ ...produto, codigo: '999' }),
+    400,
+    'DADOS_INVALIDOS',
+  );
+});
+
+test('combina pesquisas parciais de clientes por nome, telefone e e-mail', async () => {
+  const { body: saoJose } = await api
+    .post('/api/clientes')
+    .send({
+      ...cliente,
+      nome: 'Fazenda São José',
+      telefone: '+55 (85) 91234-0000',
+      email: 'saojose@example.com',
+    })
+    .expect(201);
+  const { body: saoJoao } = await api
+    .post('/api/clientes')
+    .send({
+      ...cliente,
+      nome: 'Fazenda São João',
+      telefone: '(85) 95555-1000',
+      email: 'saojoao@example.com',
+    })
+    .expect(201);
+
+  await api
+    .get('/api/clientes')
+    .query({ nome: 'SAO' })
+    .expect(200)
+    .expect(({ body }) => {
+      expect(body).toHaveLength(2);
+      expect(body).toEqual(expect.arrayContaining([saoJose, saoJoao]));
+    });
+  await api
+    .get('/api/clientes')
+    .query({ telefone: '1234-0000' })
+    .expect(200, [saoJose]);
+  await api
+    .get('/api/clientes')
+    .query({ email: 'JOAO@EXAMPLE' })
+    .expect(200, [saoJoao]);
+  await api
+    .get('/api/clientes')
+    .query({ nome: 'fazenda', email: 'saojose', telefone: '(85) 91234' })
+    .expect(200, [saoJose]);
+  await api
+    .get('/api/clientes')
+    .query({ email: 'saojose', telefone: '5555' })
+    .expect(200, []);
+});
+
+test('combina status, cliente e limites inclusivos de datas no histórico de vendas', async () => {
+  const pedido = await prepararVenda();
+  const { body: outroCliente } = await api
+    .post('/api/clientes')
+    .send({ ...cliente, email: 'historico@example.com' })
+    .expect(201);
+
+  async function registrar(clienteId, dataVenda) {
+    const { body } = await api
+      .post('/api/vendas')
+      .send({ ...pedido, clienteId })
+      .expect(201);
+    await prisma.venda.update({
+      where: { id: body.venda.id },
+      data: { dataVenda: new Date(dataVenda) },
+    });
+    return body.venda.id;
+  }
+
+  const primeiro = await registrar(
+    pedido.clienteId,
+    '2026-03-01T00:00:00.000Z',
+  );
+  await prisma.$executeRaw`UPDATE Venda SET dataVenda = '2026-03-01 00:00:00' WHERE id = ${primeiro}`;
+  const ultimo = await registrar(pedido.clienteId, '2026-03-01T23:59:59.999Z');
+  const fora = await registrar(pedido.clienteId, '2026-03-02T00:00:00.000Z');
+  const outro = await registrar(outroCliente.id, '2026-03-01T12:00:00.000Z');
+  await api.patch(`/api/vendas/${ultimo}/cancelar`).expect(200);
+
+  const dia = { dataInicio: '2026-03-01', dataFim: '2026-03-01' };
+  function ids(esperados) {
+    return ({ body }) =>
+      expect(body.map(({ venda }) => venda.id)).toEqual(esperados);
+  }
+  await api
+    .get('/api/vendas')
+    .query(dia)
+    .expect(200)
+    .expect(ids([ultimo, outro, primeiro]));
+  await api
+    .get('/api/vendas')
+    .query({ clienteId: pedido.clienteId, status: 'CONCLUIDA', ...dia })
+    .expect(200)
+    .expect(ids([primeiro]));
+  await api
+    .get('/api/vendas')
+    .query({ dataInicio: '2026-03-02' })
+    .expect(200)
+    .expect(ids([fora]));
+  await api
+    .get('/api/vendas')
+    .query({ dataFim: '2026-03-01', status: 'CANCELADA' })
+    .expect(200)
+    .expect(ids([ultimo]));
+  await api
+    .get(`/api/clientes/${pedido.clienteId}/vendas`)
+    .query({ ...dia, status: 'CANCELADA' })
+    .expect(200)
+    .expect(ids([ultimo]));
+});
+
+test.each([
+  ['/api/produtos?codigo=000'],
+  ['/api/produtos?codigo=2147483648'],
+  ['/api/produtos?codigo=abc'],
+  ['/api/produtos?nome=%20'],
+  ['/api/produtos?nome=a&nome=b'],
+  ['/api/produtos?estoqueBaixo=1'],
+  ['/api/clientes?telefone=abc'],
+  ['/api/clientes?email='],
+  ['/api/vendas?status=PENDENTE'],
+  ['/api/vendas?clienteId=invalido'],
+  ['/api/vendas?dataInicio=2026-02-30'],
+  ['/api/vendas?dataInicio=2026-03-02&dataFim=2026-03-01'],
+  [`/api/clientes/${randomUUID()}/vendas?clienteId=${randomUUID()}`],
+])('rejeita filtros inválidos em %s', async (rota) => {
+  await erro(api.get(rota), 400, 'DADOS_INVALIDOS');
 });

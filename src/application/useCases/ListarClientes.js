@@ -3,8 +3,8 @@ class ListarClientes {
     this.clienteRepository = clienteRepository;
   }
 
-  executar() {
-    return this.clienteRepository.listar();
+  executar(filtros = {}) {
+    return this.clienteRepository.listar(filtros);
   }
 }
 

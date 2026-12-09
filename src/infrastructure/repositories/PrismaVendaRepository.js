@@ -65,8 +65,15 @@ class PrismaVendaRepository {
     );
   }
 
-  async listar() {
+  async listar({ status, clienteId, dataInicio, dataFim } = {}) {
+    // O início do dia inclui timestamps SQLite legados separados por espaço.
+    const antesDoInicio = dataInicio && new Date(dataInicio.getTime() - 1);
     const registros = await this.prisma.venda.findMany({
+      where: {
+        status,
+        clienteId,
+        dataVenda: { gt: antesDoInicio, lte: dataFim },
+      },
       orderBy: [{ dataVenda: 'desc' }, { id: 'asc' }],
       include: incluirItens,
     });
@@ -81,13 +88,11 @@ class PrismaVendaRepository {
     return registro ? mapearVenda(registro) : null;
   }
 
-  async consultarPorCliente(clienteId) {
-    const registros = await this.prisma.venda.findMany({
-      where: { clienteId: texto(clienteId, 'ID do cliente') },
-      orderBy: [{ dataVenda: 'desc' }, { id: 'asc' }],
-      include: incluirItens,
+  async consultarPorCliente(clienteId, filtros) {
+    return this.listar({
+      ...filtros,
+      clienteId: texto(clienteId, 'ID do cliente'),
     });
-    return registros.map(mapearVenda);
   }
 
   async atualizarStatus(

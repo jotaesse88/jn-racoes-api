@@ -4,7 +4,9 @@ class VendaController {
   }
 
   listar = async (_req, res) => {
-    res.status(200).json(await this.casosDeUso.listar.executar());
+    res
+      .status(200)
+      .json(await this.casosDeUso.listar.executar(res.locals.entrada.query));
   };
 
   buscar = async (_req, res) => {
@@ -25,10 +27,13 @@ class VendaController {
   };
 
   consultarPorCliente = async (_req, res) => {
-    const { id } = res.locals.entrada.params;
+    const {
+      params: { id },
+      query,
+    } = res.locals.entrada;
     res
       .status(200)
-      .json(await this.casosDeUso.consultarPorCliente.executar(id));
+      .json(await this.casosDeUso.consultarPorCliente.executar(id, query));
   };
 }
 

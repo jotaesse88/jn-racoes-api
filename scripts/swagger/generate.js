@@ -28,7 +28,7 @@ async function executar() {
         title: 'JN Rações API',
         version: '1.0.0',
         description:
-          'API RESTful para gerenciamento de estoque e vendas de uma loja de rações. Os valores monetários são expressos em centavos inteiros de real. As rotas de negócio não aceitam filtros de consulta.',
+          'API RESTful para gerenciamento de estoque e vendas de uma loja de rações. Os valores monetários são expressos em centavos inteiros de real. Os filtros disponíveis nas listagens podem ser combinados.',
       },
       servers: [
         {

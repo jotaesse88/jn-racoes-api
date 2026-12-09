@@ -2,6 +2,7 @@ const Cliente = require('../../domain/entities/Cliente');
 const { texto } = require('../../domain/entities/validacao');
 const { getPrismaClient } = require('../database/prismaClient');
 const executarEscrita = require('./executarEscrita');
+const { normalizarBusca, contemTexto, digitos } = require('./pesquisa');
 
 /** @typedef {import('../../domain/repositories/ClienteRepository').ClienteRepository} ClienteRepository */
 
@@ -18,11 +19,22 @@ class PrismaClienteRepository {
     return new Cliente(registro);
   }
 
-  async listar() {
+  async listar({ nome, telefone, email } = {}) {
     const registros = await this.prisma.cliente.findMany({
       orderBy: { id: 'asc' },
     });
-    return registros.map((registro) => new Cliente(registro));
+    const nomeBusca = normalizarBusca(nome);
+    const telefoneBusca = digitos(telefone);
+    const emailBusca = normalizarBusca(email);
+    return registros
+      .filter(
+        (registro) =>
+          contemTexto(registro.nome, nomeBusca) &&
+          (!telefoneBusca ||
+            digitos(registro.telefone).includes(telefoneBusca)) &&
+          contemTexto(registro.email, emailBusca),
+      )
+      .map((registro) => new Cliente(registro));
   }
 
   async buscarPorId(id) {

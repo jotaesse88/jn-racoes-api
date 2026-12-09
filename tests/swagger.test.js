@@ -4,12 +4,18 @@ const swagger = require('../swagger.json');
 const {
   cadastroProduto,
   atualizacaoProduto,
+  filtrosProduto,
 } = require('../src/interfaces/validators/produto');
 const {
   cadastroCliente,
   atualizacaoCliente,
+  filtrosCliente,
 } = require('../src/interfaces/validators/cliente');
-const { registroVenda } = require('../src/interfaces/validators/venda');
+const {
+  registroVenda,
+  filtrosVenda,
+  filtrosVendasDoCliente,
+} = require('../src/interfaces/validators/venda');
 
 const json = 'application/json';
 
@@ -84,7 +90,9 @@ test('resolve as referências e descreve respostas HTTP e parâmetros compatíve
       expect(operacao.summary).toBeTruthy();
       expect(operacao.description).toBeTruthy();
       if (rota.includes('{id}')) {
-        expect(operacao.parameters).toEqual([
+        expect(
+          operacao.parameters.filter((parametro) => parametro.in === 'path'),
+        ).toEqual([
           expect.objectContaining({
             in: 'path',
             name: 'id',
@@ -172,4 +180,44 @@ test('representa as restrições de entrada e as três opções de desconto', ()
     minimum: 0,
     maximum: 100,
   });
+});
+
+test.each([
+  ['/api/produtos', filtrosProduto],
+  ['/api/clientes', filtrosCliente],
+  ['/api/vendas', filtrosVenda],
+  ['/api/clientes/{id}/vendas', filtrosVendasDoCliente],
+])(
+  'documenta os filtros aceitos em %s com exemplos válidos',
+  (rota, validador) => {
+    const parametros = swagger.paths[rota].get.parameters.filter(
+      ({ in: local }) => local === 'query',
+    );
+    expect(parametros.map(({ name }) => name).sort()).toEqual(
+      Object.keys(validador.shape).sort(),
+    );
+    expect(
+      parametros.every(
+        ({ required, schema }) =>
+          required === false && schema.type === 'string',
+      ),
+    ).toBe(true);
+    const exemplos = Object.fromEntries(
+      parametros.map(({ name, example }) => [name, example]),
+    );
+    expect(validador.safeParse(exemplos).success).toBe(true);
+  },
+);
+
+test('publica o código comercial como string somente para leitura', () => {
+  const { Produto, CadastroProduto, AtualizacaoProduto } =
+    swagger.components.schemas;
+  expect(Produto.required).toContain('codigo');
+  expect(Produto.properties.codigo).toMatchObject({
+    type: 'string',
+    readOnly: true,
+    example: '001',
+  });
+  expect(CadastroProduto.properties).not.toHaveProperty('codigo');
+  expect(AtualizacaoProduto.properties).not.toHaveProperty('codigo');
 });

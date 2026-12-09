@@ -49,7 +49,7 @@ test('lista produtos e encontra um produto pelo ID normalizado', async () => {
   await expect(new ListarProdutos(repository).executar()).resolves.toEqual([
     produto,
   ]);
-  expect(repository.listar).toHaveBeenCalledWith();
+  expect(repository.listar).toHaveBeenCalledWith({});
   await expect(
     new BuscarProduto(repository).executar(` ${produto.id} `),
   ).resolves.toBe(produto);

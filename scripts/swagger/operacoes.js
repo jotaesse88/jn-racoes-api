@@ -1,18 +1,6 @@
-const { referencia, lista, uuid } = require('./schemas');
+const { referencia, lista, uuid, consultas } = require('./schemas');
 const exemplos = require('./exemplos');
-
-const erros = {
-  DADOS_INVALIDOS: 'Dados da requisição inválidos.',
-  JSON_MALFORMADO: 'O corpo deve conter JSON válido.',
-  NAO_ENCONTRADO: 'Registro não encontrado.',
-  DUPLICIDADE: 'Já existe um registro com os mesmos dados únicos.',
-  INTEGRIDADE: 'A operação conflita com os vínculos ou restrições do registro.',
-  ESTOQUE_INSUFICIENTE: 'Estoque insuficiente.',
-  CONFLITO_STATUS: 'A operação é incompatível com o estado da venda.',
-  LIMITE_ESTOQUE: 'O ajuste excede o limite de estoque.',
-  CONFLITO_CONCORRENCIA: 'Outra operação concorreu pela mesma escrita.',
-  ERRO_INTERNO: 'Erro interno inesperado.',
-};
+const { errosHttp } = require('../../src/interfaces/middlewares/tratarErros');
 
 const json = (schema, example) => ({ 'application/json': { schema, example } });
 const resposta = (description, schema, example) => ({
@@ -30,10 +18,10 @@ function erro(description, ...codigos) {
     content: jsonComExemplos(
       referencia('Erro'),
       Object.fromEntries(
-        codigos.map((codigo) => [
-          codigo,
-          exemplo(erros[codigo], { codigo, mensagem: erros[codigo] }),
-        ]),
+        codigos.map((codigo) => {
+          const [, mensagem] = errosHttp[codigo];
+          return [codigo, exemplo(mensagem, { codigo, mensagem })];
+        }),
       ),
     ),
   };
@@ -83,17 +71,19 @@ function operacao(
   summary,
   description,
   responses,
-  { id, requestBody } = {},
+  { id, requestBody, query = [] } = {},
 ) {
+  const parameters = id
+    ? [
+        { name: 'id', in: 'path', required: true, schema: uuid, ...id },
+        ...query,
+      ]
+    : query;
   return {
     tags: [tag],
     summary,
     description,
-    ...(id && {
-      parameters: [
-        { name: 'id', in: 'path', required: true, schema: uuid, ...id },
-      ],
-    }),
+    ...(parameters.length > 0 && { parameters }),
     ...(requestBody && { requestBody }),
     responses: {
       ...responses,
@@ -109,6 +99,51 @@ const { registro } = vendas.porQuantidade;
 const produtoId = { description: 'UUID do produto.', example: produto.id };
 const clienteId = { description: 'UUID do cliente.', example: cliente.id };
 const vendaId = { description: 'UUID da venda.', example: registro.venda.id };
+
+function parametrosConsulta(schemas, campos) {
+  return Object.entries(campos).map(([name, [description, example]]) => ({
+    name,
+    in: 'query',
+    required: false,
+    schema: schemas[name],
+    description,
+    example,
+  }));
+}
+
+const consultaProdutos = parametrosConsulta(consultas.produtos, {
+  nome: ['Trecho do nome, com ou sem maiúsculas e acentos.', 'silagem'],
+  codigo: [
+    'Código comercial exato, entre 1 e 2147483647, com ou sem zeros à esquerda.',
+    '001',
+  ],
+  categoria: ['Categoria exata, com ou sem maiúsculas e acentos.', 'racoes'],
+  estoqueBaixo: [
+    'Use true para até cinco unidades e false para mais de cinco.',
+    'true',
+  ],
+});
+const consultaClientes = parametrosConsulta(consultas.clientes, {
+  nome: ['Trecho do nome, com ou sem maiúsculas e acentos.', 'fazenda'],
+  telefone: [
+    'Trecho dos dígitos do telefone. Pontuação e espaços são ignorados.',
+    '0000',
+  ],
+  email: ['Trecho do e-mail, com ou sem maiúsculas.', 'example.com'],
+});
+const periodo = {
+  status: ['Status atual da venda.', 'CONCLUIDA'],
+  dataInicio: ['Data inicial inclusiva (AAAA-MM-DD, UTC).', '2026-12-01'],
+  dataFim: ['Data final inclusiva (AAAA-MM-DD, UTC).', '2026-12-31'],
+};
+const consultaVendas = parametrosConsulta(consultas.vendas, {
+  ...periodo,
+  clienteId: ['UUID do cliente que realizou a compra.', cliente.id],
+});
+const consultaVendasDoCliente = parametrosConsulta(
+  consultas.vendasDoCliente,
+  periodo,
+);
 
 const cadastroProdutos = Object.fromEntries(
   exemplos.cadastroProdutos.map((dados, indice) => [
@@ -140,7 +175,7 @@ const operacoes = {
     get: operacao(
       'Produtos',
       'Listar produtos',
-      'Retorna todos os produtos cadastrados. A lista pode estar vazia.',
+      'Retorna produtos cadastrados. Os filtros informados são combinados e a lista pode estar vazia.',
       {
         200: resposta(
           'Produtos cadastrados.',
@@ -148,11 +183,12 @@ const operacoes = {
           exemplos.produtos,
         ),
       },
+      { query: consultaProdutos },
     ),
     post: operacao(
       'Produtos',
       'Cadastrar produto',
-      'Cria um produto com preço em centavos. O estoque inicial é opcional e começa em zero quando omitido.',
+      'Cria um produto com preço em centavos e código comercial automático. O estoque inicial é opcional e começa em zero quando omitido.',
       {
         201: criado('Produto', produto, `/api/produtos/${produto.id}`),
       },
@@ -221,10 +257,11 @@ const operacoes = {
     get: operacao(
       'Clientes',
       'Listar clientes',
-      'Retorna todos os clientes cadastrados. A lista pode estar vazia.',
+      'Retorna clientes cadastrados. Os filtros informados são combinados e a lista pode estar vazia.',
       {
         200: resposta('Clientes cadastrados.', lista('Cliente'), [cliente]),
       },
+      { query: consultaClientes },
     ),
     post: operacao(
       'Clientes',
@@ -309,23 +346,24 @@ const operacoes = {
     get: operacao(
       'Clientes',
       'Consultar vendas de um cliente',
-      'Retorna as vendas e seus itens, inclusive canceladas. Um UUID válido sem histórico retorna uma lista vazia, mesmo que o cliente não exista.',
+      'Retorna as vendas e seus itens, com filtros opcionais de status e período. Um UUID válido sem histórico retorna uma lista vazia, mesmo que o cliente não exista.',
       {
         200: resposta('Vendas do cliente.', lista('VendaComItens'), [registro]),
       },
-      { id: clienteId },
+      { id: clienteId, query: consultaVendasDoCliente },
     ),
   },
   '/api/vendas': {
     get: operacao(
       'Vendas',
       'Listar vendas',
-      'Lista vendas com seus itens históricos, incluindo as canceladas, da mais recente à mais antiga.',
+      'Lista vendas com seus itens históricos, da mais recente à mais antiga. Combine filtros de status, cliente e datas inclusivas. A data inicial deve ser igual ou anterior à final.',
       {
         200: resposta('Vendas registradas.', lista('VendaComItens'), [
           registro,
         ]),
       },
+      { query: consultaVendas },
     ),
     post: operacao(
       'Vendas',
