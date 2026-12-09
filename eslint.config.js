@@ -6,6 +6,10 @@ module.exports = [
   js.configs.recommended,
   { languageOptions: { globals: globals.node } },
   {
+    files: ['public/js/**/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ['tests/**/*.js'],
     languageOptions: { globals: globals.jest },
   },

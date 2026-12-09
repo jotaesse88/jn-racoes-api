@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>JN Rações | Painel administrativo</title>
+    <link rel="stylesheet" href="./css/painel.css" />
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-painel" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </symbol>
+      <symbol id="i-caixa" viewBox="0 0 24 24">
+        <path d="M3 7l9-4 9 4v10l-9 4-9-4V7zm0 0l9 4 9-4m-9 4v10M7.5 5l9 4" />
+      </symbol>
+      <symbol id="i-pessoas" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3" />
+        <path
+          d="M3 20v-2a5 5 0 015-5h2a5 5 0 015 5v2m1-15a3 3 0 010 6m5 9v-2a5 5 0 00-4-5"
+        />
+      </symbol>
+      <symbol id="i-sacola" viewBox="0 0 24 24">
+        <path d="M4 8h16l1 13H3L4 8zm4 2V7a4 4 0 018 0v3" />
+      </symbol>
+      <symbol id="i-relogio" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-estoque" viewBox="0 0 24 24">
+        <path d="M3 5h18M3 12h18M3 19h18M5 5v14m14-14v14M8 8h3m3 7h3" />
+      </symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24">
+        <path d="M5 3h10l4 4v14H5V3zm9 0v5h5M8 12h8m-8 4h8" />
+      </symbol>
+      <symbol id="i-mais" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-busca" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M16 16l5 5" />
+      </symbol>
+      <symbol id="i-valor" viewBox="0 0 24 24">
+        <rect x="3" y="6" width="18" height="12" rx="2" />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M6 12h1m10 0h1" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </symbol>
+      <symbol id="i-alerta" viewBox="0 0 24 24">
+        <path
+          d="M10.3 4.4L2.5 18a1.4 1.4 0 001.2 2h16.6a1.4 1.4 0 001.2-2L13.7 4.4a2 2 0 00-3.4 0zM12 9v4m0 3h.01"
+        />
+      </symbol>
+      <symbol id="i-fechar" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M6 18L18 6" />
+      </symbol>
+    </svg>
+    <a class="atalho" href="#conteudo">Ir para o conteúdo</a>
+    <div class="layout">
+      <header class="lateral">
+        <a href="#visao-geral" class="marca"
+          ><strong>JN Rações</strong><span>Painel administrativo</span></a
+        >
+        <button
+          id="alternar-menu"
+          class="botao-icone menu-toggle"
+          type="button"
+          aria-controls="menu"
+          aria-expanded="false"
+          aria-label="Abrir menu"
+        >
+          <svg><use href="#i-menu" /></svg>
+        </button>
+        <nav id="menu" aria-label="Navegação principal">
+          <a href="#visao-geral"
+            ><svg><use href="#i-painel" /></svg>Visão geral</a
+          >
+          <a href="#produtos"
+            ><svg><use href="#i-caixa" /></svg>Produtos</a
+          >
+          <a href="#clientes"
+            ><svg><use href="#i-pessoas" /></svg>Clientes</a
+          >
+          <a href="#nova-venda"
+            ><svg><use href="#i-sacola" /></svg>Nova venda</a
+          >
+          <a href="#historico"
+            ><svg><use href="#i-relogio" /></svg>Histórico de vendas</a
+          >
+          <a href="#estoque"
+            ><svg><use href="#i-estoque" /></svg>Controle de estoque</a
+          >
+          <a class="nav-docs" href="./api-docs/"
+            ><svg><use href="#i-doc" /></svg>Documentação da API</a
+          >
+        </nav>
+        <p class="ambiente">
+          <span>Ambiente local</span>Protótipo acadêmico sem autenticação
+        </p>
+      </header>
+      <div class="area">
+        <div class="barra">
+          <span>Administração</span
+          ><span class="local"
+            >Protótipo acadêmico local · Sem autenticação</span
+          >
+        </div>
+        <main id="conteudo" tabindex="-1">
+          <div id="notificacao" role="status" aria-live="polite" hidden></div>
+          <section id="visao-geral">
+            <div class="cabecalho">
+              <div>
+                <h1 tabindex="-1">Visão geral</h1>
+                <p>Acompanhe suas vendas e o estoque.</p>
+              </div>
+              <a class="botao primario" href="#nova-venda"
+                ><svg><use href="#i-mais" /></svg> Nova venda</a
+              >
+            </div>
+            <div class="indicadores" id="indicadores">
+              <article class="indicador">
+                <div class="selo">
+                  <svg><use href="#i-caixa" /></svg>
+                </div>
+                <h2>Produtos cadastrados</h2>
+                <strong data-indicador="produtos">—</strong>
+              </article>
+              <article class="indicador">
+                <div class="selo">
+                  <svg><use href="#i-pessoas" /></svg>
+                </div>
+                <h2>Clientes cadastrados</h2>
+                <strong data-indicador="clientes">—</strong>
+              </article>
+              <article class="indicador">
+                <div class="selo">
+                  <svg><use href="#i-sacola" /></svg>
+                </div>
+                <h2>Vendas concluídas</h2>
+                <strong data-indicador="vendas">—</strong>
+              </article>
+              <article class="indicador">
+                <div class="selo">
+                  <svg><use href="#i-valor" /></svg>
+                </div>
+                <h2>Total em vendas concluídas</h2>
+                <strong data-indicador="valor">—</strong>
+              </article>
+            </div>
+            <p id="estado-painel" class="mensagem" role="status">
+              Carregando indicadores…
+            </p>
+            <div class="painel-grade">
+              <article class="painel">
+                <div class="painel-titulo">
+                  <div>
+                    <h2>Vendas recentes</h2>
+                    <p>Últimas vendas registradas</p>
+                  </div>
+                  <a href="#historico">Ver histórico</a>
+                </div>
+                <div id="vendas-recentes"></div>
+              </article>
+              <article class="painel">
+                <div class="painel-titulo">
+                  <div>
+                    <h2>
+                      Estoque baixo
+                      <span
+                        id="contagem-estoque"
+                        class="etiqueta alerta"
+                        hidden
+                      ></span>
+                    </h2>
+                    <p>Produtos com até 5 unidades</p>
+                  </div>
+                  <a href="#estoque">Ver estoque</a>
+                </div>
+                <div id="alertas-estoque"></div>
+              </article>
+            </div>
+          </section>
+          <section id="produtos" hidden>
+            <div class="cabecalho">
+              <div>
+                <h1 tabindex="-1">Produtos</h1>
+                <p>Gerencie o catálogo e os preços de venda.</p>
+              </div>
+              <button class="botao primario" id="novo-produto">
+                <svg><use href="#i-mais" /></svg> Novo produto
+              </button>
+            </div>
+            <article class="painel">
+              <form id="filtros-produtos" class="filtros"></form>
+              <div id="lista-produtos"></div>
+            </article>
+          </section>
+          <section id="clientes" hidden>
+            <div class="cabecalho">
+              <div>
+                <h1 tabindex="-1">Clientes</h1>
+                <p>Cadastros, contatos e histórico de compras.</p>
+              </div>
+              <button class="botao primario" id="novo-cliente">
+                <svg><use href="#i-mais" /></svg> Novo cliente
+              </button>
+            </div>
+            <article class="painel">
+              <form id="filtros-clientes" class="filtros">
+                <label
+                  >Nome<input
+                    name="nome"
+                    type="search"
+                    placeholder="Nome do cliente"
+                /></label>
+                <label
+                  >Telefone<input
+                    name="telefone"
+                    type="search"
+                    inputmode="tel"
+                    placeholder="DDD ou número"
+                /></label>
+                <label
+                  >E-mail<input
+                    name="email"
+                    type="search"
+                    placeholder="E-mail do cliente"
+                /></label>
+                <button class="botao secundario" type="submit">Pesquisar</button
+                ><button class="botao discreto" type="reset">Limpar</button>
+              </form>
+              <div id="lista-clientes"></div>
+            </article>
+          </section>
+          <section id="nova-venda" hidden>
+            <div class="cabecalho">
+              <div>
+                <h1 tabindex="-1">Nova venda</h1>
+                <p>Selecione o cliente e inclua os produtos no carrinho.</p>
+              </div>
+            </div>
+            <div class="venda-grade">
+              <div class="pilha">
+                <article class="painel">
+                  <div class="painel-titulo">
+                    <div>
+                      <h2>Adicionar produto</h2>
+                      <p>Busque no catálogo e confira o estoque disponível.</p>
+                    </div>
+                  </div>
+                  <form id="buscar-itens" class="filtros interna">
+                    <label
+                      >Nome ou código comercial<input
+                        type="search"
+                        name="termo"
+                        placeholder="Ex.: silagem ou 001" /></label
+                    ><button class="botao secundario" type="submit">
+                      Pesquisar
+                    </button>
+                  </form>
+                  <form id="adicionar-item" class="filtros interna">
+                    <label
+                      >Produto<select name="produto" required>
+                        <option value="">Selecione um produto</option>
+                      </select></label
+                    >
+                    <label class="quantidade"
+                      >Quantidade<input
+                        name="quantidade"
+                        type="number"
+                        min="1"
+                        step="1"
+                        value="1"
+                        required
+                    /></label>
+                    <button class="botao secundario" type="submit">
+                      Adicionar
+                    </button>
+                  </form>
+                  <p id="produto-info" class="aviso-interno" role="status"></p>
+                </article>
+                <article class="painel">
+                  <div class="painel-titulo"><h2>Carrinho</h2></div>
+                  <div id="carrinho"></div>
+                </article>
+                <article class="painel" id="comprovante" hidden></article>
+              </div>
+              <article class="painel resumo">
+                <div class="painel-titulo"><h2>Resumo da venda</h2></div>
+                <form id="confirmar-venda" class="formulario">
+                  <label
+                    >Cliente<select name="clienteId" required>
+                      <option value="">Selecione um cliente</option>
+                    </select></label
+                  >
+                  <label
+                    >Desconto<select name="desconto">
+                      <option value="SEM_DESCONTO">Sem desconto</option>
+                      <option value="PERCENTUAL">Desconto percentual</option>
+                      <option value="POR_QUANTIDADE">
+                        Desconto por quantidade
+                      </option>
+                    </select></label
+                  >
+                  <label id="campo-percentual" hidden
+                    >Percentual (%)<input
+                      name="percentual"
+                      inputmode="decimal"
+                      placeholder="Ex.: 12,5"
+                  /></label>
+                  <p id="ajuda-desconto" class="ajuda" hidden>
+                    5% de desconto a partir de 10 unidades somadas.
+                  </p>
+                  <dl class="totais" aria-live="polite">
+                    <div>
+                      <dt>Subtotal estimado</dt>
+                      <dd id="previa-subtotal">—</dd>
+                    </div>
+                    <div>
+                      <dt>Desconto estimado</dt>
+                      <dd id="previa-desconto">—</dd>
+                    </div>
+                    <div>
+                      <dt>Total estimado</dt>
+                      <dd id="previa-total">—</dd>
+                    </div>
+                  </dl>
+                  <button class="botao primario" type="submit" disabled>
+                    Confirmar venda
+                  </button>
+                </form>
+              </article>
+            </div>
+          </section>
+          <section id="historico" hidden>
+            <div class="cabecalho">
+              <div>
+                <h1 tabindex="-1">Histórico de vendas</h1>
+                <p>Consulte os itens, valores e a situação de cada venda.</p>
+              </div>
+              <a class="botao primario" href="#nova-venda"
+                ><svg><use href="#i-mais" /></svg> Nova venda</a
+              >
+            </div>
+            <article class="painel">
+              <form id="filtros-vendas" class="filtros">
+                <label
+                  >Cliente<select name="clienteId">
+                    <option value="">Todos os clientes</option>
+                  </select></label
+                >
+                <label
+                  >Status<select name="status">
+                    <option value="">Todos</option>
+                    <option value="CONCLUIDA">Concluída</option>
+                    <option value="CANCELADA">Cancelada</option>
+                  </select></label
+                >
+                <label
+                  >Data inicial (UTC)<input name="dataInicio" type="date"
+                /></label>
+                <label
+                  >Data final (UTC)<input name="dataFim" type="date"
+                /></label>
+                <button class="botao secundario" type="submit">Filtrar</button
+                ><button class="botao discreto" type="reset">Limpar</button>
+              </form>
+              <div id="lista-vendas"></div>
+            </article>
+          </section>
+          <section id="estoque" hidden>
+            <div class="cabecalho">
+              <div>
+                <h1 tabindex="-1">Controle de estoque</h1>
+                <p>
+                  Consulte os saldos atualizados por vendas e cancelamentos.
+                </p>
+              </div>
+            </div>
+            <article class="painel">
+              <form id="filtros-estoque" class="filtros"></form>
+              <div id="lista-estoque"></div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+    <template id="filtros-catalogo">
+      <label
+        >Nome<input name="nome" type="search" placeholder="Nome do produto"
+      /></label>
+      <label class="codigo"
+        >Código<input
+          name="codigo"
+          inputmode="numeric"
+          pattern="[0-9]{1,10}"
+          placeholder="001"
+      /></label>
+      <label
+        >Categoria<input
+          name="categoria"
+          type="search"
+          placeholder="Ex.: Rações"
+      /></label>
+      <label
+        >Estoque<select name="estoqueBaixo">
+          <option value="">Todos</option>
+          <option value="true">Até 5 unidades</option>
+          <option value="false">Acima de 5 unidades</option>
+        </select></label
+      >
+      <button class="botao secundario" type="submit">Pesquisar</button
+      ><button class="botao discreto" type="reset">Limpar</button>
+    </template>
+    <template id="campos-produto">
+      <label>Nome<input name="nome" required /></label>
+      <label
+        >Descrição<textarea name="descricao" rows="3" required></textarea>
+      </label>
+      <label>Categoria<input name="categoria" required /></label>
+      <label
+        >Preço (R$)<input
+          name="preco"
+          inputmode="decimal"
+          placeholder="24,00"
+          required
+      /></label>
+      <label data-estoque-inicial
+        >Estoque inicial<input
+          name="quantidadeEmEstoque"
+          type="number"
+          min="0"
+          max="2147483647"
+          step="1"
+          value="0"
+          required
+      /></label>
+    </template>
+    <template id="campos-cliente">
+      <label>Nome<input name="nome" autocomplete="name" required /></label>
+      <label
+        >Telefone<input name="telefone" type="tel" autocomplete="tel" required
+      /></label>
+      <label
+        >E-mail<input name="email" type="email" autocomplete="email" required
+      /></label>
+      <label
+        >Endereço<input name="endereco" autocomplete="street-address" required
+      /></label>
+    </template>
+    <dialog id="editor" aria-labelledby="editor-titulo">
+      <header class="dialogo-titulo">
+        <h2 id="editor-titulo"></h2>
+        <button type="button" class="botao-icone fechar" aria-label="Fechar">
+          <svg><use href="#i-fechar" /></svg>
+        </button>
+      </header>
+      <form class="formulario">
+        <div class="campos"></div>
+        <p class="erro-formulario" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button type="button" class="botao discreto fechar">Cancelar</button
+          ><button type="submit" class="botao primario">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="detalhes"
+      class="dialogo-largo"
+      aria-labelledby="detalhes-titulo"
+    >
+      <header class="dialogo-titulo">
+        <h2 id="detalhes-titulo"></h2>
+        <button type="button" class="botao-icone fechar" aria-label="Fechar">
+          <svg><use href="#i-fechar" /></svg>
+        </button>
+      </header>
+      <div class="detalhes-conteudo"></div>
+    </dialog>
+    <dialog id="confirmacao" aria-labelledby="confirmacao-titulo">
+      <header class="dialogo-titulo"><h2 id="confirmacao-titulo"></h2></header>
+      <form method="dialog" class="formulario">
+        <p id="confirmacao-texto"></p>
+        <div class="dialogo-acoes">
+          <button class="botao discreto" value="voltar" autofocus>Voltar</button
+          ><button class="botao perigo" value="confirmar">Confirmar</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
