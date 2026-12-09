@@ -1,12 +1,16 @@
 const { randomUUID } = require('node:crypto');
 const ItemVenda = require('../../domain/entities/ItemVenda');
 const { Venda } = require('../../domain/entities/Venda');
-const { inteiro, texto } = require('../../domain/entities/validacao');
+const {
+  inteiro,
+  texto,
+  ErroValidacao,
+} = require('../../domain/entities/validacao');
 const ErroRepositorio = require('../../domain/repositories/ErroRepositorio');
 
 function validarItens(itens) {
   if (!Array.isArray(itens) || itens.length === 0) {
-    throw new RangeError('A venda deve ter pelo menos um item.');
+    throw new ErroValidacao('A venda deve ter pelo menos um item.');
   }
 
   const quantidades = new Map();
@@ -14,7 +18,7 @@ function validarItens(itens) {
     const produtoId = texto(item.produtoId, 'ID do produto');
     const quantidade = inteiro(item.quantidade, 'Quantidade', 1);
     if (quantidades.has(produtoId)) {
-      throw new RangeError('O produto já está presente na venda.');
+      throw new ErroValidacao('O produto já está presente na venda.');
     }
     quantidades.set(produtoId, quantidade);
   }
