@@ -6,6 +6,9 @@ const Cliente = require('../src/domain/entities/Cliente');
 const { Venda, StatusVenda } = require('../src/domain/entities/Venda');
 const ItemVenda = require('../src/domain/entities/ItemVenda');
 const ErroRepositorio = require('../src/domain/repositories/ErroRepositorio');
+const CancelarVenda = require('../src/application/useCases/CancelarVenda');
+const ExcluirCliente = require('../src/application/useCases/ExcluirCliente');
+const ExcluirProduto = require('../src/application/useCases/ExcluirProduto');
 
 let pasta;
 let prisma;
@@ -325,4 +328,49 @@ test('atualiza status e estoque atomicamente e protege contra repetição', asyn
   await expect(vendas.atualizarStatus(venda.id, 'PENDENTE')).rejects.toThrow(
     TypeError,
   );
+});
+
+test('cancelamentos concorrentes restauram o estoque uma vez e preservam o histórico', async () => {
+  const primeiro = await produtos.criar(novoProduto(5));
+  const segundo = await produtos.criar(novoProduto(4));
+  const cliente = await clientes.criar(novoCliente());
+  const { venda, itens, baixas } = novaVenda(
+    cliente,
+    [primeiro, 2],
+    [segundo, 1],
+  );
+  const registro = await vendas.registrar(venda, itens, baixas);
+  expect(await produtos.consultarEstoque(primeiro.id)).toBe(3);
+  expect(await produtos.consultarEstoque(segundo.id)).toBe(3);
+
+  // As duas chamadas observam a mesma venda concluída antes de tentar a escrita real.
+  const atualizarStatus = jest.fn(vendas.atualizarStatus.bind(vendas));
+  const cancelar = new CancelarVenda({
+    buscarPorId: jest.fn().mockResolvedValue(registro),
+    atualizarStatus,
+  });
+  const resultados = await Promise.allSettled([
+    cancelar.executar(venda.id),
+    cancelar.executar(venda.id),
+  ]);
+
+  expect(atualizarStatus).toHaveBeenCalledTimes(2);
+  expect(
+    resultados.filter(({ status }) => status === 'fulfilled'),
+  ).toHaveLength(1);
+  expect(
+    resultados.find(({ status }) => status === 'rejected').reason,
+  ).toMatchObject({ codigo: 'CONFLITO_STATUS' });
+  expect(await produtos.consultarEstoque(primeiro.id)).toBe(5);
+  expect(await produtos.consultarEstoque(segundo.id)).toBe(4);
+  expect(await vendas.buscarPorId(venda.id)).toEqual({
+    venda: { ...registro.venda, status: StatusVenda.CANCELADA },
+    itens: registro.itens,
+  });
+  await expect(
+    new ExcluirCliente(clientes).executar(cliente.id),
+  ).rejects.toMatchObject({ codigo: 'INTEGRIDADE' });
+  await expect(
+    new ExcluirProduto(produtos).executar(primeiro.id),
+  ).rejects.toMatchObject({ codigo: 'INTEGRIDADE' });
 });

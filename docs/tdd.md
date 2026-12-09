@@ -64,3 +64,28 @@ git diff --check
 - O relatório global registrou `98.41` em instruções, `93.93` em ramificações, `100` em funções e `98.36` em linhas. `RegistrarVenda.js` atingiu `100` nas quatro métricas.
 - O ESLint retornou código `0`. A verificação global do Prettier retornou código `1` e informou `Code style issues found in 24 files`. Os 24 arquivos apontados já existiam e estão sem alterações nesta fase, incluindo o teste RED. A verificação dos três arquivos desta fase retornou código `0`.
 - `git diff --check` retornou código `0`.
+
+## REFACTOR
+
+A validação dos itens foi extraída para `validarItens`, deixando `executar` responsável por coordenar as consultas, a montagem e a gravação da venda. As baixas passaram a ser derivadas dos itens de domínio já construídos. Cada ajuste usa a quantidade do item persistido e a ordem dos ajustes continua sendo a ordem dos itens.
+
+Após a refatoração e antes de acrescentar novas funcionalidades, foi executado:
+
+```powershell
+npm.cmd test -- --runInBand
+```
+
+Trecho da saída real (código de saída `0`).
+
+```text
+PASS tests/registrarVenda.cenarios.test.js
+PASS tests/entities.test.js
+PASS tests/registrarVenda.test.js
+
+Test Suites: 7 passed, 7 total
+Tests:       33 passed, 33 total
+Snapshots:   0 total
+Time:        8.815 s
+```
+
+Os testes das fases RED e GREEN foram preservados integralmente.
