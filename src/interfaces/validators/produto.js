@@ -17,4 +17,19 @@ const atualizacaoProduto = z
   .partial()
   .refine((dados) => Object.keys(dados).length > 0);
 
-module.exports = { cadastroProduto, atualizacaoProduto };
+const filtrosProduto = z.strictObject({
+  nome: texto.optional(),
+  codigo: z
+    .string()
+    .regex(/^\d{1,10}$/)
+    .transform(Number)
+    .pipe(inteiro.min(1))
+    .optional(),
+  categoria: texto.optional(),
+  estoqueBaixo: z
+    .enum(['true', 'false'])
+    .transform((valor) => valor === 'true')
+    .optional(),
+});
+
+module.exports = { cadastroProduto, atualizacaoProduto, filtrosProduto };

@@ -4,7 +4,9 @@ class ClienteController {
   }
 
   listar = async (_req, res) => {
-    res.status(200).json(await this.casosDeUso.listar.executar());
+    res
+      .status(200)
+      .json(await this.casosDeUso.listar.executar(res.locals.entrada.query));
   };
 
   buscar = async (_req, res) => {

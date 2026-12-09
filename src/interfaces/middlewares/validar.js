@@ -2,9 +2,12 @@ const { z } = require('zod');
 
 const vazio = z.strictObject({});
 
-function validar({ params = vazio, body = vazio.optional() } = {}) {
-  // A API ainda não oferece filtros. A consulta deve estar vazia.
-  const schema = z.object({ params, body, query: vazio });
+function validar({
+  params = vazio,
+  body = vazio.optional(),
+  query = vazio,
+} = {}) {
+  const schema = z.object({ params, body, query });
 
   return (req, res, next) => {
     res.locals.entrada = schema.parse({

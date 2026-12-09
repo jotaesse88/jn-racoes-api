@@ -55,6 +55,7 @@ test('persiste e consulta os relacionamentos e preserva o preço histórico', as
   });
   const produto = await prisma.produto.create({
     data: {
+      codigo: 1,
       nome: 'Ração fictícia',
       descricao: 'Produto de teste',
       categoria: 'Teste',

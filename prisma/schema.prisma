@@ -13,6 +13,7 @@ enum StatusVenda {
 
 model Produto {
   id                  String      @id @default(uuid())
+  codigo              Int         @unique
   nome                String
   descricao           String
   categoria           String
@@ -21,6 +22,11 @@ model Produto {
   criadoEm            DateTime    @default(now())
   atualizadoEm        DateTime    @updatedAt
   itens               ItemVenda[]
+}
+
+model SequenciaProduto {
+  id           Int @id
+  ultimoCodigo Int
 }
 
 model Cliente {

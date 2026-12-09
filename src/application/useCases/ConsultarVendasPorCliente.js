@@ -5,9 +5,10 @@ class ConsultarVendasPorCliente {
     this.vendaRepository = vendaRepository;
   }
 
-  async executar(clienteId) {
+  async executar(clienteId, filtros = {}) {
     return this.vendaRepository.consultarPorCliente(
       texto(clienteId, 'ID do cliente'),
+      filtros,
     );
   }
 }

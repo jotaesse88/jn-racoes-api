@@ -2,6 +2,9 @@ const Produto = require('../../domain/entities/Produto');
 const { getPrismaClient } = require('../database/prismaClient');
 const ajustarEstoque = require('./ajustarEstoque');
 const executarEscrita = require('./executarEscrita');
+const { normalizarBusca, contemTexto } = require('./pesquisa');
+
+const LIMITE_ESTOQUE_BAIXO = 5;
 
 /** @typedef {import('../../domain/repositories/ProdutoRepository').ProdutoRepository} ProdutoRepository */
 
@@ -13,16 +16,42 @@ class PrismaProdutoRepository {
 
   async criar(produto) {
     const registro = await executarEscrita(() =>
-      this.prisma.produto.create({ data: { ...produto } }),
+      this.prisma.$transaction(async (prisma) => {
+        const { ultimoCodigo } = await prisma.sequenciaProduto.update({
+          where: { id: 1 },
+          data: { ultimoCodigo: { increment: 1 } },
+        });
+        return prisma.produto.create({
+          data: { ...produto, codigo: ultimoCodigo },
+        });
+      }),
     );
     return new Produto(registro);
   }
 
-  async listar() {
+  async listar({ nome, codigo, categoria, estoqueBaixo } = {}) {
     const registros = await this.prisma.produto.findMany({
+      where: {
+        codigo,
+        quantidadeEmEstoque:
+          estoqueBaixo === undefined
+            ? undefined
+            : {
+                [estoqueBaixo ? 'lte' : 'gt']: LIMITE_ESTOQUE_BAIXO,
+              },
+      },
       orderBy: { id: 'asc' },
     });
-    return registros.map((registro) => new Produto(registro));
+    const nomeBusca = normalizarBusca(nome);
+    const categoriaBusca = normalizarBusca(categoria);
+    return registros
+      .filter(
+        (registro) =>
+          contemTexto(registro.nome, nomeBusca) &&
+          (!categoriaBusca ||
+            normalizarBusca(registro.categoria) === categoriaBusca),
+      )
+      .map((registro) => new Produto(registro));
   }
 
   async buscarPorId(id) {

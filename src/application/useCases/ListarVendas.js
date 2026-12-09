@@ -3,8 +3,8 @@ class ListarVendas {
     this.vendaRepository = vendaRepository;
   }
 
-  executar() {
-    return this.vendaRepository.listar();
+  executar(filtros = {}) {
+    return this.vendaRepository.listar(filtros);
   }
 }
 

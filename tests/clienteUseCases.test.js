@@ -65,7 +65,7 @@ test('lista clientes e encontra um cliente pelo ID normalizado', async () => {
   await expect(new ListarClientes(repository).executar()).resolves.toEqual([
     cliente,
   ]);
-  expect(repository.listar).toHaveBeenCalledWith();
+  expect(repository.listar).toHaveBeenCalledWith({});
   await expect(
     new BuscarCliente(repository).executar(` ${cliente.id} `),
   ).resolves.toBe(cliente);

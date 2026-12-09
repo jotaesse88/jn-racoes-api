@@ -4,19 +4,24 @@ const { paramsId } = require('../validators/campos');
 const {
   cadastroProduto,
   atualizacaoProduto,
+  filtrosProduto,
 } = require('../validators/produto');
 const {
   cadastroCliente,
   atualizacaoCliente,
+  filtrosCliente,
 } = require('../validators/cliente');
-const { registroVenda } = require('../validators/venda');
+const {
+  registroVenda,
+  filtrosVenda,
+  filtrosVendasDoCliente,
+} = require('../validators/venda');
 
 function criarRotasApi({ produto, cliente, venda }) {
   const rotas = Router();
-  const semEntrada = validar();
   const comId = validar({ params: paramsId });
 
-  rotas.get('/produtos', semEntrada, produto.listar);
+  rotas.get('/produtos', validar({ query: filtrosProduto }), produto.listar);
   rotas.get('/produtos/:id', comId, produto.buscar);
   rotas.post(
     '/produtos',
@@ -30,7 +35,7 @@ function criarRotasApi({ produto, cliente, venda }) {
   );
   rotas.delete('/produtos/:id', comId, produto.excluir);
 
-  rotas.get('/clientes', semEntrada, cliente.listar);
+  rotas.get('/clientes', validar({ query: filtrosCliente }), cliente.listar);
   rotas.get('/clientes/:id', comId, cliente.buscar);
   rotas.post(
     '/clientes',
@@ -43,9 +48,13 @@ function criarRotasApi({ produto, cliente, venda }) {
     cliente.atualizar,
   );
   rotas.delete('/clientes/:id', comId, cliente.excluir);
-  rotas.get('/clientes/:id/vendas', comId, venda.consultarPorCliente);
+  rotas.get(
+    '/clientes/:id/vendas',
+    validar({ params: paramsId, query: filtrosVendasDoCliente }),
+    venda.consultarPorCliente,
+  );
 
-  rotas.get('/vendas', semEntrada, venda.listar);
+  rotas.get('/vendas', validar({ query: filtrosVenda }), venda.listar);
   rotas.get('/vendas/:id', comId, venda.buscar);
   rotas.post('/vendas', validar({ body: registroVenda }), venda.registrar);
   rotas.patch('/vendas/:id/cancelar', comId, venda.cancelar);

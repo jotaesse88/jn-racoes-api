@@ -112,8 +112,10 @@ function novaVenda(cliente, ...itensSolicitados) {
 
 test('produto pode ser criado, listado, encontrado, atualizado e excluído', async () => {
   const produto = novoProduto(0);
-  expect(await produtos.criar(produto)).toEqual(produto);
-  expect(await produtos.listar()).toEqual([produto]);
+  const criado = await produtos.criar(produto);
+  expect(criado.codigo).toBeGreaterThan(0);
+  expect(criado).toEqual(new Produto({ ...produto, codigo: criado.codigo }));
+  expect(await produtos.listar()).toEqual([criado]);
   expect(await produtos.buscarPorId(produto.id)).toBeInstanceOf(Produto);
   expect(await produtos.consultarEstoque(produto.id)).toBe(0);
   await expect(produtos.atualizarEstoque(produto.id, 3)).resolves.toBe(3);
@@ -122,6 +124,7 @@ test('produto pode ser criado, listado, encontrado, atualizado e excluído', asy
     new Produto({ ...produto, nome: 'Novo nome', precoCentavos: 600 }),
   );
   expect(atualizado).toMatchObject({
+    codigo: criado.codigo,
     nome: 'Novo nome',
     precoCentavos: 600,
     quantidadeEmEstoque: 3,

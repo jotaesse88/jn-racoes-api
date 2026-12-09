@@ -11,4 +11,13 @@ const atualizacaoCliente = cadastroCliente
   .partial()
   .refine((dados) => Object.keys(dados).length > 0);
 
-module.exports = { cadastroCliente, atualizacaoCliente };
+const filtrosCliente = z.strictObject({
+  nome: texto.optional(),
+  telefone: texto
+    .regex(/^[+\d().\s-]+$/)
+    .regex(/\d/)
+    .optional(),
+  email: texto.optional(),
+});
+
+module.exports = { cadastroCliente, atualizacaoCliente, filtrosCliente };
