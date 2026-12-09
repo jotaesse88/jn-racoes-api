@@ -11,6 +11,7 @@
     "test:coverage": "jest --coverage",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "swagger:generate": "node scripts/swagger/generate.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "node prisma/migrate.js dev",
     "prisma:migrate:deploy": "node prisma/migrate.js deploy"

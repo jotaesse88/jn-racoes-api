@@ -1,5 +1,7 @@
 const express = require('express');
 const criarRotasApi = require('./interfaces/routes/api');
+const rotasSistema = require('./interfaces/routes/sistema');
+const rotasDocumentacao = require('./interfaces/routes/documentacao');
 const {
   rotaInexistente,
   tratarErros,
@@ -9,9 +11,8 @@ const app = express();
 
 app.use(express.json());
 
-app.get('/health', (_request, response) => {
-  response.status(200).json({ status: 'ok' });
-});
+app.use(rotasSistema);
+app.use('/api-docs', rotasDocumentacao);
 
 let rotasApi;
 app.use('/api', (req, res, next) => {

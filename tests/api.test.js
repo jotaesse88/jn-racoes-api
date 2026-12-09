@@ -333,3 +333,70 @@ test('oculta detalhes internos de falhas inesperadas (500)', async () => {
     listar.mockRestore();
   }
 });
+
+test('os exemplos publicados registram vendas e preservam os valores documentados', async () => {
+  const {
+    body: { paths },
+  } = await api.get('/api-docs/swagger.json').expect(200);
+  const json = 'application/json';
+  const cadastros =
+    paths['/api/produtos'].post.requestBody.content[json].examples;
+  const cadastro =
+    paths['/api/clientes'].post.requestBody.content[json].examples.fazenda
+      .value;
+  const { body: comprador } = await api
+    .post('/api/clientes')
+    .send(cadastro)
+    .expect(201);
+  const { body: silagem } = await api
+    .post('/api/produtos')
+    .send(cadastros.silagem.value)
+    .expect(201);
+  const { body: feno } = await api
+    .post('/api/produtos')
+    .send(cadastros.feno.value)
+    .expect(201);
+  const produtos = [silagem, feno];
+  const operacao = paths['/api/vendas'].post;
+  const pedidos = operacao.requestBody.content[json].examples;
+  const respostas = operacao.responses['201'].content[json].examples;
+
+  for (const [tipo, { value: pedido }] of Object.entries(pedidos)) {
+    const { body: registro } = await api
+      .post('/api/vendas')
+      .send({
+        ...pedido,
+        clienteId: comprador.id,
+        itens: pedido.itens.map((item, i) => ({
+          ...item,
+          produtoId: produtos[i].id,
+        })),
+      })
+      .expect(201);
+    const esperado = respostas[tipo].value;
+    expect(registro.venda).toEqual({
+      ...esperado.venda,
+      id: expect.any(String),
+      clienteId: comprador.id,
+      dataVenda: expect.any(String),
+    });
+    expect(registro.itens).toHaveLength(esperado.itens.length);
+    expect(registro.itens).toEqual(
+      expect.arrayContaining(
+        esperado.itens.map((item, i) => ({
+          ...item,
+          id: expect.any(String),
+          vendaId: registro.venda.id,
+          produtoId: produtos[i].id,
+        })),
+      ),
+    );
+    const { body: cancelada } = await api
+      .patch(`/api/vendas/${registro.venda.id}/cancelar`)
+      .expect(200);
+    expect(cancelada).toEqual({
+      ...registro,
+      venda: { ...registro.venda, status: 'CANCELADA' },
+    });
+  }
+});

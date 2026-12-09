@@ -1,0 +1,1409 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "JN Rações API",
+    "version": "1.0.0",
+    "description": "API RESTful para gerenciamento de estoque e vendas de uma loja de rações. Os valores monetários são expressos em centavos inteiros de real. As rotas de negócio não aceitam filtros de consulta."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Mesmo servidor da documentação. Localmente, a porta padrão é 3000."
+    }
+  ],
+  "tags": [
+    { "name": "Produtos" },
+    { "name": "Clientes" },
+    { "name": "Vendas" },
+    { "name": "Sistema" }
+  ],
+  "paths": {
+    "/api/produtos": {
+      "get": {
+        "tags": ["Produtos"],
+        "summary": "Listar produtos",
+        "description": "Retorna todos os produtos cadastrados. A lista pode estar vazia.",
+        "responses": {
+          "200": {
+            "description": "Produtos cadastrados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Produto" }
+                },
+                "example": [
+                  {
+                    "id": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                    "nome": "Silagem de milho",
+                    "descricao": "Silagem para alimentação de bovinos.",
+                    "categoria": "Silagem",
+                    "precoCentavos": 1250,
+                    "quantidadeEmEstoque": 40,
+                    "criadoEm": "2026-12-01T12:00:00.000Z",
+                    "atualizadoEm": "2026-12-01T12:00:00.000Z"
+                  },
+                  {
+                    "id": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                    "nome": "Feno",
+                    "descricao": "Fardo de feno para suplementação.",
+                    "categoria": "Volumosos",
+                    "precoCentavos": 1890,
+                    "quantidadeEmEstoque": 30,
+                    "criadoEm": "2026-12-01T12:00:00.000Z",
+                    "atualizadoEm": "2026-12-01T12:00:00.000Z"
+                  },
+                  {
+                    "id": "d03a1842-3a1f-468f-8790-b58e3a1f2c13",
+                    "nome": "Farelo de trigo",
+                    "descricao": "Farelo de trigo para suplementação.",
+                    "categoria": "Farelos",
+                    "precoCentavos": 2300,
+                    "quantidadeEmEstoque": 20,
+                    "criadoEm": "2026-12-01T12:00:00.000Z",
+                    "atualizadoEm": "2026-12-01T12:00:00.000Z"
+                  },
+                  {
+                    "id": "d03a1842-3a1f-468f-8790-b58e3a1f2c14",
+                    "nome": "Ração para equinos",
+                    "descricao": "Ração peletizada para equinos adultos.",
+                    "categoria": "Rações",
+                    "precoCentavos": 4950,
+                    "quantidadeEmEstoque": 15,
+                    "criadoEm": "2026-12-01T12:00:00.000Z",
+                    "atualizadoEm": "2026-12-01T12:00:00.000Z"
+                  }
+                ]
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      },
+      "post": {
+        "tags": ["Produtos"],
+        "summary": "Cadastrar produto",
+        "description": "Cria um produto com preço em centavos. O estoque inicial é opcional e começa em zero quando omitido.",
+        "requestBody": {
+          "required": true,
+          "description": "Dados do produto e estoque inicial opcional.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CadastroProduto" },
+              "examples": {
+                "silagem": {
+                  "summary": "Silagem de milho",
+                  "value": {
+                    "nome": "Silagem de milho",
+                    "descricao": "Silagem para alimentação de bovinos.",
+                    "categoria": "Silagem",
+                    "precoCentavos": 1250,
+                    "quantidadeEmEstoque": 40
+                  }
+                },
+                "feno": {
+                  "summary": "Feno",
+                  "value": {
+                    "nome": "Feno",
+                    "descricao": "Fardo de feno para suplementação.",
+                    "categoria": "Volumosos",
+                    "precoCentavos": 1890,
+                    "quantidadeEmEstoque": 30
+                  }
+                },
+                "farelo": {
+                  "summary": "Farelo de trigo",
+                  "value": {
+                    "nome": "Farelo de trigo",
+                    "descricao": "Farelo de trigo para suplementação.",
+                    "categoria": "Farelos",
+                    "precoCentavos": 2300,
+                    "quantidadeEmEstoque": 20
+                  }
+                },
+                "racaoEquinos": {
+                  "summary": "Ração para equinos",
+                  "value": {
+                    "nome": "Ração para equinos",
+                    "descricao": "Ração peletizada para equinos adultos.",
+                    "categoria": "Rações",
+                    "precoCentavos": 4950,
+                    "quantidadeEmEstoque": 15
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Produto" },
+                "example": {
+                  "id": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                  "nome": "Silagem de milho",
+                  "descricao": "Silagem para alimentação de bovinos.",
+                  "categoria": "Silagem",
+                  "precoCentavos": 1250,
+                  "quantidadeEmEstoque": 40,
+                  "criadoEm": "2026-12-01T12:00:00.000Z",
+                  "atualizadoEm": "2026-12-01T12:00:00.000Z"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Rota do recurso criado.",
+                "schema": { "type": "string" },
+                "example": "/api/produtos/d03a1842-3a1f-468f-8790-b58e3a1f2c11"
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    },
+    "/api/produtos/{id}": {
+      "get": {
+        "tags": ["Produtos"],
+        "summary": "Buscar produto",
+        "description": "Retorna o cadastro e o saldo atual de estoque do produto indicado.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID do produto.",
+            "example": "d03a1842-3a1f-468f-8790-b58e3a1f2c11"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produto encontrado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Produto" },
+                "example": {
+                  "id": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                  "nome": "Silagem de milho",
+                  "descricao": "Silagem para alimentação de bovinos.",
+                  "categoria": "Silagem",
+                  "precoCentavos": 1250,
+                  "quantidadeEmEstoque": 40,
+                  "criadoEm": "2026-12-01T12:00:00.000Z",
+                  "atualizadoEm": "2026-12-01T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      },
+      "put": {
+        "tags": ["Produtos"],
+        "summary": "Atualizar produto",
+        "description": "Atualiza um ou mais campos cadastrais. Alterar o preço não modifica valores históricos de vendas. O estoque é preservado.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID do produto.",
+            "example": "d03a1842-3a1f-468f-8790-b58e3a1f2c11"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Informe pelo menos um campo cadastral. O saldo de estoque não é editável nesta operação.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AtualizacaoProduto" },
+              "examples": {
+                "preco": {
+                  "summary": "Atualizar somente o preço",
+                  "value": { "precoCentavos": 1300 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Produto atualizado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Produto" },
+                "example": {
+                  "id": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                  "nome": "Silagem de milho",
+                  "descricao": "Silagem para alimentação de bovinos.",
+                  "categoria": "Silagem",
+                  "precoCentavos": 1300,
+                  "quantidadeEmEstoque": 40,
+                  "criadoEm": "2026-12-01T12:00:00.000Z",
+                  "atualizadoEm": "2026-12-01T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      },
+      "delete": {
+        "tags": ["Produtos"],
+        "summary": "Excluir produto",
+        "description": "Exclui um produto que não esteja vinculado a vendas. Vendas canceladas também protegem o histórico.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID do produto.",
+            "example": "d03a1842-3a1f-468f-8790-b58e3a1f2c11"
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/components/responses/ExclusaoConcluida" },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "409": {
+            "description": "Produto vinculado ao histórico ou escrita concorrente.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erro" },
+                "examples": {
+                  "INTEGRIDADE": {
+                    "summary": "A operação conflita com os vínculos ou restrições do registro.",
+                    "value": {
+                      "codigo": "INTEGRIDADE",
+                      "mensagem": "A operação conflita com os vínculos ou restrições do registro."
+                    }
+                  },
+                  "CONFLITO_CONCORRENCIA": {
+                    "summary": "Outra operação concorreu pela mesma escrita.",
+                    "value": {
+                      "codigo": "CONFLITO_CONCORRENCIA",
+                      "mensagem": "Outra operação concorreu pela mesma escrita."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    },
+    "/api/clientes": {
+      "get": {
+        "tags": ["Clientes"],
+        "summary": "Listar clientes",
+        "description": "Retorna todos os clientes cadastrados. A lista pode estar vazia.",
+        "responses": {
+          "200": {
+            "description": "Clientes cadastrados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Cliente" }
+                },
+                "example": [
+                  {
+                    "id": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                    "nome": "Fazenda Exemplo",
+                    "telefone": "00000000000",
+                    "email": "fazenda@example.com",
+                    "endereco": "Estrada Rural Fictícia, 10",
+                    "criadoEm": "2026-12-01T12:00:00.000Z"
+                  }
+                ]
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      },
+      "post": {
+        "tags": ["Clientes"],
+        "summary": "Cadastrar cliente",
+        "description": "Cria um cliente com e-mail único. A API remove espaços nas extremidades e converte o e-mail para minúsculas.",
+        "requestBody": {
+          "required": true,
+          "description": "Nome, telefone, e-mail e endereço.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CadastroCliente" },
+              "examples": {
+                "fazenda": {
+                  "summary": "Cadastro de uma fazenda fictícia",
+                  "value": {
+                    "nome": "Fazenda Exemplo",
+                    "telefone": "00000000000",
+                    "email": "fazenda@example.com",
+                    "endereco": "Estrada Rural Fictícia, 10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Cliente" },
+                "example": {
+                  "id": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                  "nome": "Fazenda Exemplo",
+                  "telefone": "00000000000",
+                  "email": "fazenda@example.com",
+                  "endereco": "Estrada Rural Fictícia, 10",
+                  "criadoEm": "2026-12-01T12:00:00.000Z"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Rota do recurso criado.",
+                "schema": { "type": "string" },
+                "example": "/api/clientes/ba58059d-d1a0-416e-947c-e9e4872117a5"
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "409": {
+            "description": "E-mail já cadastrado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erro" },
+                "examples": {
+                  "DUPLICIDADE": {
+                    "summary": "Já existe um registro com os mesmos dados únicos.",
+                    "value": {
+                      "codigo": "DUPLICIDADE",
+                      "mensagem": "Já existe um registro com os mesmos dados únicos."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    },
+    "/api/clientes/{id}": {
+      "get": {
+        "tags": ["Clientes"],
+        "summary": "Buscar cliente",
+        "description": "Retorna os dados cadastrais do cliente indicado pelo UUID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID do cliente.",
+            "example": "ba58059d-d1a0-416e-947c-e9e4872117a5"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cliente encontrado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Cliente" },
+                "example": {
+                  "id": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                  "nome": "Fazenda Exemplo",
+                  "telefone": "00000000000",
+                  "email": "fazenda@example.com",
+                  "endereco": "Estrada Rural Fictícia, 10",
+                  "criadoEm": "2026-12-01T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      },
+      "put": {
+        "tags": ["Clientes"],
+        "summary": "Atualizar cliente",
+        "description": "Atualiza um ou mais campos do cadastro. Um novo e-mail deve estar disponível.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID do cliente.",
+            "example": "ba58059d-d1a0-416e-947c-e9e4872117a5"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Informe pelo menos um campo cadastral.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AtualizacaoCliente" },
+              "examples": {
+                "endereco": {
+                  "summary": "Atualizar somente o endereço",
+                  "value": { "endereco": "Estrada Rural Fictícia, 25" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cliente atualizado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Cliente" },
+                "example": {
+                  "id": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                  "nome": "Fazenda Exemplo",
+                  "telefone": "00000000000",
+                  "email": "fazenda@example.com",
+                  "endereco": "Estrada Rural Fictícia, 25",
+                  "criadoEm": "2026-12-01T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "409": {
+            "description": "E-mail já cadastrado ou escrita concorrente.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erro" },
+                "examples": {
+                  "DUPLICIDADE": {
+                    "summary": "Já existe um registro com os mesmos dados únicos.",
+                    "value": {
+                      "codigo": "DUPLICIDADE",
+                      "mensagem": "Já existe um registro com os mesmos dados únicos."
+                    }
+                  },
+                  "CONFLITO_CONCORRENCIA": {
+                    "summary": "Outra operação concorreu pela mesma escrita.",
+                    "value": {
+                      "codigo": "CONFLITO_CONCORRENCIA",
+                      "mensagem": "Outra operação concorreu pela mesma escrita."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      },
+      "delete": {
+        "tags": ["Clientes"],
+        "summary": "Excluir cliente",
+        "description": "Exclui um cliente que não possua histórico de vendas, inclusive canceladas.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID do cliente.",
+            "example": "ba58059d-d1a0-416e-947c-e9e4872117a5"
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/components/responses/ExclusaoConcluida" },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "409": {
+            "description": "Cliente com vendas no histórico ou escrita concorrente.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erro" },
+                "examples": {
+                  "INTEGRIDADE": {
+                    "summary": "A operação conflita com os vínculos ou restrições do registro.",
+                    "value": {
+                      "codigo": "INTEGRIDADE",
+                      "mensagem": "A operação conflita com os vínculos ou restrições do registro."
+                    }
+                  },
+                  "CONFLITO_CONCORRENCIA": {
+                    "summary": "Outra operação concorreu pela mesma escrita.",
+                    "value": {
+                      "codigo": "CONFLITO_CONCORRENCIA",
+                      "mensagem": "Outra operação concorreu pela mesma escrita."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    },
+    "/api/clientes/{id}/vendas": {
+      "get": {
+        "tags": ["Clientes"],
+        "summary": "Consultar vendas de um cliente",
+        "description": "Retorna as vendas e seus itens, inclusive canceladas. Um UUID válido sem histórico retorna uma lista vazia, mesmo que o cliente não exista.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID do cliente.",
+            "example": "ba58059d-d1a0-416e-947c-e9e4872117a5"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vendas do cliente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/VendaComItens" }
+                },
+                "example": [
+                  {
+                    "venda": {
+                      "id": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                      "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                      "subtotalCentavos": 15060,
+                      "descontoCentavos": 753,
+                      "totalCentavos": 14307,
+                      "status": "CONCLUIDA",
+                      "dataVenda": "2026-12-01T12:00:00.000Z"
+                    },
+                    "itens": [
+                      {
+                        "id": "d3aa5799-6b21-4787-b421-3353c18beb01",
+                        "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                        "quantidade": 6,
+                        "precoUnitarioCentavos": 1250,
+                        "subtotalCentavos": 7500
+                      },
+                      {
+                        "id": "d3aa5799-6b21-4787-b421-3353c18beb02",
+                        "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                        "quantidade": 4,
+                        "precoUnitarioCentavos": 1890,
+                        "subtotalCentavos": 7560
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    },
+    "/api/vendas": {
+      "get": {
+        "tags": ["Vendas"],
+        "summary": "Listar vendas",
+        "description": "Lista vendas com seus itens históricos, incluindo as canceladas, da mais recente à mais antiga.",
+        "responses": {
+          "200": {
+            "description": "Vendas registradas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/VendaComItens" }
+                },
+                "example": [
+                  {
+                    "venda": {
+                      "id": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                      "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                      "subtotalCentavos": 15060,
+                      "descontoCentavos": 753,
+                      "totalCentavos": 14307,
+                      "status": "CONCLUIDA",
+                      "dataVenda": "2026-12-01T12:00:00.000Z"
+                    },
+                    "itens": [
+                      {
+                        "id": "d3aa5799-6b21-4787-b421-3353c18beb01",
+                        "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                        "quantidade": 6,
+                        "precoUnitarioCentavos": 1250,
+                        "subtotalCentavos": 7500
+                      },
+                      {
+                        "id": "d3aa5799-6b21-4787-b421-3353c18beb02",
+                        "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                        "quantidade": 4,
+                        "precoUnitarioCentavos": 1890,
+                        "subtotalCentavos": 7560
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      },
+      "post": {
+        "tags": ["Vendas"],
+        "summary": "Registrar venda",
+        "description": "Registra a venda e baixa o estoque na mesma transação. Os preços unitários vêm do cadastro e são preservados nos itens. A API calcula subtotal, desconto e total em centavos inteiros. Cada produto aparece uma única vez no pedido. Se faltar estoque, a gravação é recusada.",
+        "requestBody": {
+          "required": true,
+          "description": "Informe o UUID do cliente e ao menos um item com UUID do produto e quantidade positiva. Para testar, cadastre antes o cliente e os produtos e substitua os UUIDs de exemplo pelos retornados. Preços e totais são calculados pela API.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegistroVenda" },
+              "examples": {
+                "porQuantidade": {
+                  "summary": "5% por quantidade",
+                  "value": {
+                    "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                    "itens": [
+                      {
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                        "quantidade": 6
+                      },
+                      {
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                        "quantidade": 4
+                      }
+                    ],
+                    "desconto": { "tipo": "POR_QUANTIDADE" }
+                  }
+                },
+                "percentual": {
+                  "summary": "Percentual de 12,5%",
+                  "value": {
+                    "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                    "itens": [
+                      {
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                        "quantidade": 6
+                      },
+                      {
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                        "quantidade": 4
+                      }
+                    ],
+                    "desconto": { "tipo": "PERCENTUAL", "percentual": 12.5 }
+                  }
+                },
+                "semDesconto": {
+                  "summary": "Sem desconto",
+                  "value": {
+                    "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                    "itens": [
+                      {
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                        "quantidade": 6
+                      },
+                      {
+                        "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                        "quantidade": 4
+                      }
+                    ],
+                    "desconto": { "tipo": "SEM_DESCONTO" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VendaComItens" },
+                "examples": {
+                  "porQuantidade": {
+                    "summary": "5% por quantidade",
+                    "value": {
+                      "venda": {
+                        "id": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                        "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                        "subtotalCentavos": 15060,
+                        "descontoCentavos": 753,
+                        "totalCentavos": 14307,
+                        "status": "CONCLUIDA",
+                        "dataVenda": "2026-12-01T12:00:00.000Z"
+                      },
+                      "itens": [
+                        {
+                          "id": "d3aa5799-6b21-4787-b421-3353c18beb01",
+                          "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                          "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                          "quantidade": 6,
+                          "precoUnitarioCentavos": 1250,
+                          "subtotalCentavos": 7500
+                        },
+                        {
+                          "id": "d3aa5799-6b21-4787-b421-3353c18beb02",
+                          "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                          "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                          "quantidade": 4,
+                          "precoUnitarioCentavos": 1890,
+                          "subtotalCentavos": 7560
+                        }
+                      ]
+                    }
+                  },
+                  "percentual": {
+                    "summary": "Percentual de 12,5%",
+                    "value": {
+                      "venda": {
+                        "id": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                        "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                        "subtotalCentavos": 15060,
+                        "descontoCentavos": 1883,
+                        "totalCentavos": 13177,
+                        "status": "CONCLUIDA",
+                        "dataVenda": "2026-12-01T12:00:00.000Z"
+                      },
+                      "itens": [
+                        {
+                          "id": "d3aa5799-6b21-4787-b421-3353c18beb01",
+                          "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                          "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                          "quantidade": 6,
+                          "precoUnitarioCentavos": 1250,
+                          "subtotalCentavos": 7500
+                        },
+                        {
+                          "id": "d3aa5799-6b21-4787-b421-3353c18beb02",
+                          "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                          "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                          "quantidade": 4,
+                          "precoUnitarioCentavos": 1890,
+                          "subtotalCentavos": 7560
+                        }
+                      ]
+                    }
+                  },
+                  "semDesconto": {
+                    "summary": "Sem desconto",
+                    "value": {
+                      "venda": {
+                        "id": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                        "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                        "subtotalCentavos": 15060,
+                        "descontoCentavos": 0,
+                        "totalCentavos": 15060,
+                        "status": "CONCLUIDA",
+                        "dataVenda": "2026-12-01T12:00:00.000Z"
+                      },
+                      "itens": [
+                        {
+                          "id": "d3aa5799-6b21-4787-b421-3353c18beb01",
+                          "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                          "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                          "quantidade": 6,
+                          "precoUnitarioCentavos": 1250,
+                          "subtotalCentavos": 7500
+                        },
+                        {
+                          "id": "d3aa5799-6b21-4787-b421-3353c18beb02",
+                          "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                          "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                          "quantidade": 4,
+                          "precoUnitarioCentavos": 1890,
+                          "subtotalCentavos": 7560
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Rota do recurso criado.",
+                "schema": { "type": "string" },
+                "example": "/api/vendas/2addab2f-ec5d-46ff-80a6-ae75a419add1"
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "409": {
+            "description": "Estoque insuficiente, conflito de integridade ou escrita concorrente.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erro" },
+                "examples": {
+                  "ESTOQUE_INSUFICIENTE": {
+                    "summary": "Estoque insuficiente.",
+                    "value": {
+                      "codigo": "ESTOQUE_INSUFICIENTE",
+                      "mensagem": "Estoque insuficiente."
+                    }
+                  },
+                  "INTEGRIDADE": {
+                    "summary": "A operação conflita com os vínculos ou restrições do registro.",
+                    "value": {
+                      "codigo": "INTEGRIDADE",
+                      "mensagem": "A operação conflita com os vínculos ou restrições do registro."
+                    }
+                  },
+                  "CONFLITO_CONCORRENCIA": {
+                    "summary": "Outra operação concorreu pela mesma escrita.",
+                    "value": {
+                      "codigo": "CONFLITO_CONCORRENCIA",
+                      "mensagem": "Outra operação concorreu pela mesma escrita."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    },
+    "/api/vendas/{id}": {
+      "get": {
+        "tags": ["Vendas"],
+        "summary": "Buscar venda",
+        "description": "Retorna a venda e seus itens com quantidades, preços e totais históricos.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID da venda.",
+            "example": "2addab2f-ec5d-46ff-80a6-ae75a419add1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Venda encontrada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VendaComItens" },
+                "example": {
+                  "venda": {
+                    "id": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                    "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                    "subtotalCentavos": 15060,
+                    "descontoCentavos": 753,
+                    "totalCentavos": 14307,
+                    "status": "CONCLUIDA",
+                    "dataVenda": "2026-12-01T12:00:00.000Z"
+                  },
+                  "itens": [
+                    {
+                      "id": "d3aa5799-6b21-4787-b421-3353c18beb01",
+                      "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                      "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                      "quantidade": 6,
+                      "precoUnitarioCentavos": 1250,
+                      "subtotalCentavos": 7500
+                    },
+                    {
+                      "id": "d3aa5799-6b21-4787-b421-3353c18beb02",
+                      "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                      "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                      "quantidade": 4,
+                      "precoUnitarioCentavos": 1890,
+                      "subtotalCentavos": 7560
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    },
+    "/api/vendas/{id}/cancelar": {
+      "patch": {
+        "tags": ["Vendas"],
+        "summary": "Cancelar venda",
+        "description": "Altera o status de CONCLUIDA para CANCELADA e devolve o estoque em uma única transação. O histórico e os valores originais permanecem disponíveis. Uma segunda tentativa é rejeitada.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "UUID da venda.",
+            "example": "2addab2f-ec5d-46ff-80a6-ae75a419add1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Venda cancelada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VendaComItens" },
+                "example": {
+                  "venda": {
+                    "id": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                    "clienteId": "ba58059d-d1a0-416e-947c-e9e4872117a5",
+                    "subtotalCentavos": 15060,
+                    "descontoCentavos": 753,
+                    "totalCentavos": 14307,
+                    "status": "CANCELADA",
+                    "dataVenda": "2026-12-01T12:00:00.000Z"
+                  },
+                  "itens": [
+                    {
+                      "id": "d3aa5799-6b21-4787-b421-3353c18beb01",
+                      "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                      "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c11",
+                      "quantidade": 6,
+                      "precoUnitarioCentavos": 1250,
+                      "subtotalCentavos": 7500
+                    },
+                    {
+                      "id": "d3aa5799-6b21-4787-b421-3353c18beb02",
+                      "vendaId": "2addab2f-ec5d-46ff-80a6-ae75a419add1",
+                      "produtoId": "d03a1842-3a1f-468f-8790-b58e3a1f2c12",
+                      "quantidade": 4,
+                      "precoUnitarioCentavos": 1890,
+                      "subtotalCentavos": 7560
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "404": { "$ref": "#/components/responses/RegistroAusente" },
+          "409": {
+            "description": "Venda já cancelada, limite de estoque ou escrita concorrente.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erro" },
+                "examples": {
+                  "CONFLITO_STATUS": {
+                    "summary": "A operação é incompatível com o estado da venda.",
+                    "value": {
+                      "codigo": "CONFLITO_STATUS",
+                      "mensagem": "A operação é incompatível com o estado da venda."
+                    }
+                  },
+                  "LIMITE_ESTOQUE": {
+                    "summary": "O ajuste excede o limite de estoque.",
+                    "value": {
+                      "codigo": "LIMITE_ESTOQUE",
+                      "mensagem": "O ajuste excede o limite de estoque."
+                    }
+                  },
+                  "CONFLITO_CONCORRENCIA": {
+                    "summary": "Outra operação concorreu pela mesma escrita.",
+                    "value": {
+                      "codigo": "CONFLITO_CONCORRENCIA",
+                      "mensagem": "Outra operação concorreu pela mesma escrita."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["Sistema"],
+        "summary": "Verificar saúde",
+        "description": "Informa se o processo HTTP está respondendo. Esta rota não consulta o banco de dados.",
+        "responses": {
+          "200": {
+            "description": "Processo HTTP respondendo.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Saude" },
+                "example": { "status": "ok" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/EntradaInvalida" },
+          "500": { "$ref": "#/components/responses/FalhaInterna" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Produto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "nome": { "type": "string", "minLength": 1 },
+          "descricao": { "type": "string", "minLength": 1 },
+          "categoria": { "type": "string", "minLength": 1 },
+          "precoCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Valor em centavos inteiros de real."
+          },
+          "quantidadeEmEstoque": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0
+          },
+          "criadoEm": { "type": "string", "format": "date-time" },
+          "atualizadoEm": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "nome",
+          "descricao",
+          "categoria",
+          "precoCentavos",
+          "quantidadeEmEstoque",
+          "criadoEm",
+          "atualizadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "CadastroProduto": {
+        "type": "object",
+        "properties": {
+          "nome": { "type": "string", "minLength": 1 },
+          "descricao": { "type": "string", "minLength": 1 },
+          "categoria": { "type": "string", "minLength": 1 },
+          "precoCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Valor em centavos inteiros de real."
+          },
+          "quantidadeEmEstoque": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0
+          }
+        },
+        "required": ["nome", "descricao", "categoria", "precoCentavos"],
+        "additionalProperties": false
+      },
+      "AtualizacaoProduto": {
+        "type": "object",
+        "properties": {
+          "nome": { "type": "string", "minLength": 1 },
+          "descricao": { "type": "string", "minLength": 1 },
+          "categoria": { "type": "string", "minLength": 1 },
+          "precoCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Valor em centavos inteiros de real."
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "Cliente": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "nome": { "type": "string", "minLength": 1 },
+          "telefone": { "type": "string", "minLength": 1 },
+          "email": { "type": "string", "format": "email" },
+          "endereco": { "type": "string", "minLength": 1 },
+          "criadoEm": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "nome", "telefone", "email", "endereco", "criadoEm"],
+        "additionalProperties": false
+      },
+      "CadastroCliente": {
+        "type": "object",
+        "properties": {
+          "nome": { "type": "string", "minLength": 1 },
+          "telefone": { "type": "string", "minLength": 1 },
+          "email": { "type": "string", "format": "email" },
+          "endereco": { "type": "string", "minLength": 1 }
+        },
+        "required": ["nome", "telefone", "email", "endereco"],
+        "additionalProperties": false
+      },
+      "AtualizacaoCliente": {
+        "type": "object",
+        "properties": {
+          "nome": { "type": "string", "minLength": 1 },
+          "telefone": { "type": "string", "minLength": 1 },
+          "email": { "type": "string", "format": "email" },
+          "endereco": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "Venda": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "clienteId": { "type": "string", "format": "uuid" },
+          "subtotalCentavos": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Valor em centavos inteiros de real."
+          },
+          "descontoCentavos": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Valor em centavos inteiros de real."
+          },
+          "totalCentavos": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Valor em centavos inteiros de real."
+          },
+          "status": { "type": "string", "enum": ["CONCLUIDA", "CANCELADA"] },
+          "dataVenda": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "clienteId",
+          "subtotalCentavos",
+          "descontoCentavos",
+          "totalCentavos",
+          "status",
+          "dataVenda"
+        ],
+        "additionalProperties": false
+      },
+      "ItemVenda": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "vendaId": { "type": "string", "format": "uuid" },
+          "produtoId": { "type": "string", "format": "uuid" },
+          "quantidade": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "precoUnitarioCentavos": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Preço histórico de uma unidade em centavos."
+          },
+          "subtotalCentavos": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Valor em centavos inteiros de real."
+          }
+        },
+        "required": [
+          "id",
+          "vendaId",
+          "produtoId",
+          "quantidade",
+          "precoUnitarioCentavos",
+          "subtotalCentavos"
+        ],
+        "additionalProperties": false
+      },
+      "VendaComItens": {
+        "type": "object",
+        "properties": {
+          "venda": { "$ref": "#/components/schemas/Venda" },
+          "itens": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ItemVenda" }
+          }
+        },
+        "required": ["venda", "itens"],
+        "additionalProperties": false
+      },
+      "RegistroVenda": {
+        "type": "object",
+        "properties": {
+          "clienteId": { "type": "string", "format": "uuid" },
+          "itens": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "produtoId": { "type": "string", "format": "uuid" },
+                "quantidade": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                }
+              },
+              "required": ["produtoId", "quantidade"],
+              "additionalProperties": false
+            }
+          },
+          "desconto": { "$ref": "#/components/schemas/EstrategiaDesconto" }
+        },
+        "required": ["clienteId", "itens"],
+        "additionalProperties": false
+      },
+      "EstrategiaDesconto": {
+        "description": "Escolha uma das estratégias. A omissão usa SEM_DESCONTO.",
+        "default": { "tipo": "SEM_DESCONTO" },
+        "oneOf": [
+          { "$ref": "#/components/schemas/SemDesconto" },
+          { "$ref": "#/components/schemas/DescontoPercentual" },
+          { "$ref": "#/components/schemas/DescontoPorQuantidade" }
+        ]
+      },
+      "SemDesconto": {
+        "type": "object",
+        "properties": {
+          "tipo": { "type": "string", "enum": ["SEM_DESCONTO"] }
+        },
+        "required": ["tipo"],
+        "additionalProperties": false,
+        "description": "Desconto de 0% sobre o subtotal."
+      },
+      "DescontoPercentual": {
+        "type": "object",
+        "properties": {
+          "tipo": { "type": "string", "enum": ["PERCENTUAL"] },
+          "percentual": { "type": "number", "minimum": 0, "maximum": 100 }
+        },
+        "required": ["tipo", "percentual"],
+        "additionalProperties": false,
+        "description": "Percentual numérico de 0 a 100, inclusive. O desconto é arredondado ao centavo mais próximo, com empates para cima."
+      },
+      "DescontoPorQuantidade": {
+        "type": "object",
+        "properties": {
+          "tipo": { "type": "string", "enum": ["POR_QUANTIDADE"] }
+        },
+        "required": ["tipo"],
+        "additionalProperties": false,
+        "description": "Aplica 5% sobre o subtotal quando a soma das quantidades atingir pelo menos 10 unidades, com o mesmo arredondamento em centavos."
+      },
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "codigo": { "type": "string", "minLength": 1 },
+          "mensagem": { "type": "string", "minLength": 1 }
+        },
+        "required": ["codigo", "mensagem"],
+        "additionalProperties": false
+      },
+      "Saude": {
+        "type": "object",
+        "properties": { "status": { "type": "string", "enum": ["ok"] } },
+        "required": ["status"],
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "EntradaInvalida": {
+        "description": "Dados inválidos ou JSON malformado.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Erro" },
+            "examples": {
+              "DADOS_INVALIDOS": {
+                "summary": "Dados da requisição inválidos.",
+                "value": {
+                  "codigo": "DADOS_INVALIDOS",
+                  "mensagem": "Dados da requisição inválidos."
+                }
+              },
+              "JSON_MALFORMADO": {
+                "summary": "O corpo deve conter JSON válido.",
+                "value": {
+                  "codigo": "JSON_MALFORMADO",
+                  "mensagem": "O corpo deve conter JSON válido."
+                }
+              }
+            }
+          }
+        }
+      },
+      "RegistroAusente": {
+        "description": "O registro informado não existe.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Erro" },
+            "examples": {
+              "NAO_ENCONTRADO": {
+                "summary": "Registro não encontrado.",
+                "value": {
+                  "codigo": "NAO_ENCONTRADO",
+                  "mensagem": "Registro não encontrado."
+                }
+              }
+            }
+          }
+        }
+      },
+      "FalhaInterna": {
+        "description": "Falha interna inesperada.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Erro" },
+            "examples": {
+              "ERRO_INTERNO": {
+                "summary": "Erro interno inesperado.",
+                "value": {
+                  "codigo": "ERRO_INTERNO",
+                  "mensagem": "Erro interno inesperado."
+                }
+              }
+            }
+          }
+        }
+      },
+      "ExclusaoConcluida": {
+        "description": "Exclusão concluída. A resposta não contém corpo."
+      }
+    }
+  }
+}
