@@ -1,4 +1,5 @@
 const express = require('express');
+const { join } = require('node:path');
 const criarRotasApi = require('./interfaces/routes/api');
 const rotasSistema = require('./interfaces/routes/sistema');
 const rotasDocumentacao = require('./interfaces/routes/documentacao');
@@ -20,6 +21,7 @@ app.use('/api', (req, res, next) => {
   rotasApi ??= criarRotasApi(require('./comporControllers')());
   return rotasApi(req, res, next);
 });
+app.use(express.static(join(__dirname, '../public')));
 app.use(rotaInexistente);
 app.use(tratarErros);
 
