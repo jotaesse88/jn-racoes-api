@@ -30,3 +30,37 @@ Tests:       1 failed, 1 total
 ```
 
 O Jest chegou à asserção de rejeição na linha 28. O método resolveu a promessa com `undefined`, pois a regra de estoque ainda não foi implementada. A asserção sobre a gravação será alcançada quando a rejeição esperada ocorrer. A execução foi encerrada na fase RED.
+
+## GREEN
+
+`RegistrarVenda` recebe os três repositórios por injeção de dependência. A consulta inicial rejeita saldo insuficiente antes de chamar `registrar`. Para uma venda válida, o caso de uso cria os itens com os preços consultados e envia todos os ajustes de estoque na mesma chamada de gravação. O repositório revalida o saldo ao baixá-lo na transação, inclusive diante de alterações concorrentes. Produtos repetidos são rejeitados após a normalização dos IDs. Nesta fase, a venda usa o desconto padrão de zero centavos da entidade `Venda`.
+
+O teste original passou sem alterações, antes de acrescentar os demais cenários.
+
+```powershell
+npm.cmd test -- --runInBand --runTestsByPath tests/registrarVenda.test.js
+```
+
+Trecho da saída real (código de saída `0`).
+
+```text
+PASS tests/registrarVenda.test.js
+  √ rejeita a venda quando a quantidade solicitada excede o estoque (3 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+```
+
+```powershell
+npm.cmd test -- --runInBand
+npm.cmd run test:coverage -- --runInBand
+npm.cmd run lint
+.\node_modules\.bin\prettier.cmd --check .
+.\node_modules\.bin\prettier.cmd --check docs/tdd.md src/application/useCases/RegistrarVenda.js tests/registrarVenda.cenarios.test.js
+git diff --check
+```
+
+- A suíte completa e a execução com cobertura retornaram código `0`, com `Test Suites: 7 passed, 7 total` e `Tests: 33 passed, 33 total` em ambas. Os testes de integração usam bancos SQLite temporários.
+- O relatório global registrou `98.41` em instruções, `93.93` em ramificações, `100` em funções e `98.36` em linhas. `RegistrarVenda.js` atingiu `100` nas quatro métricas.
+- O ESLint retornou código `0`. A verificação global do Prettier retornou código `1` e informou `Code style issues found in 24 files`. Os 24 arquivos apontados já existiam e estão sem alterações nesta fase, incluindo o teste RED. A verificação dos três arquivos desta fase retornou código `0`.
+- `git diff --check` retornou código `0`.
