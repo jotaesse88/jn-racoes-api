@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum StatusVenda {
+  CONCLUIDA
+  CANCELADA
+}
+
+model Produto {
+  id                  String      @id @default(uuid())
+  nome                String
+  descricao           String
+  categoria           String
+  precoCentavos       Int
+  quantidadeEmEstoque Int
+  criadoEm            DateTime    @default(now())
+  atualizadoEm        DateTime    @updatedAt
+  itens               ItemVenda[]
+}
+
+model Cliente {
+  id       String   @id @default(uuid())
+  nome     String
+  telefone String
+  email    String   @unique
+  endereco String
+  criadoEm DateTime @default(now())
+  vendas   Venda[]
+}
+
+model Venda {
+  id               String      @id @default(uuid())
+  clienteId        String
+  cliente          Cliente     @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  subtotalCentavos Int
+  descontoCentavos Int         @default(0)
+  totalCentavos    Int
+  status           StatusVenda @default(CONCLUIDA)
+  dataVenda        DateTime    @default(now())
+  itens            ItemVenda[]
+
+  @@index([clienteId])
+}
+
+model ItemVenda {
+  id                    String  @id @default(uuid())
+  vendaId               String
+  venda                 Venda   @relation(fields: [vendaId], references: [id], onDelete: Restrict)
+  produtoId             String
+  produto               Produto @relation(fields: [produtoId], references: [id], onDelete: Restrict)
+  quantidade            Int
+  precoUnitarioCentavos Int
+  subtotalCentavos      Int
+
+  @@index([vendaId])
+  @@index([produtoId])
+}
