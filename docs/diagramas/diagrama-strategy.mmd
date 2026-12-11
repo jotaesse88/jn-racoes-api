@@ -1,0 +1,45 @@
+---
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    fontFamily: Arial
+    primaryColor: "#eef5fb"
+    primaryBorderColor: "#426685"
+    primaryTextColor: "#163451"
+    lineColor: "#426685"
+    background: "#ffffff"
+  flowchart:
+    rankSpacing: 90
+  class:
+    rankSpacing: 85
+    nodeSpacing: 45
+---
+classDiagram
+    direction TB
+    class RegistrarVenda {
+        +EstrategiaDesconto estrategiaDesconto
+        +constructor(Object)
+        +executar(Object) Promise~VendaComItens~
+    }
+    class EstrategiaDesconto {
+        <<interface>>
+        +calcular(ContextoDesconto) number
+    }
+    class SemDesconto {
+        +calcular() number
+    }
+    class DescontoPercentual {
+        +bigint numerador
+        +bigint denominador
+        +constructor(number percentual)
+        +calcular(ContextoDesconto) number
+    }
+    class DescontoPorQuantidade {
+        +calcular(ContextoDesconto) number
+    }
+    RegistrarVenda --> "0..1" EstrategiaDesconto : utiliza
+    EstrategiaDesconto <|.. SemDesconto
+    EstrategiaDesconto <|.. DescontoPorQuantidade
+    EstrategiaDesconto <|.. DescontoPercentual
+    DescontoPorQuantidade ..> DescontoPercentual : delega 5%
