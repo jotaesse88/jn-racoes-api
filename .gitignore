@@ -19,3 +19,12 @@ tmp/
 temp/
 Thumbs.db
 .DS_Store
+
+# Credenciais e chaves locais
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+.npmrc

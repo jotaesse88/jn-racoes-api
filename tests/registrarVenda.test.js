@@ -16,8 +16,12 @@ test('rejeita a venda quando a quantidade solicitada excede o estoque', async ()
     precoCentavos: 500,
     quantidadeEmEstoque: 2,
   });
-  const clienteRepository = { buscarPorId: jest.fn().mockResolvedValue(cliente) };
-  const produtoRepository = { buscarPorId: jest.fn().mockResolvedValue(produto) };
+  const clienteRepository = {
+    buscarPorId: jest.fn().mockResolvedValue(cliente),
+  };
+  const produtoRepository = {
+    buscarPorId: jest.fn().mockResolvedValue(produto),
+  };
   const vendaRepository = { registrar: jest.fn().mockResolvedValue({}) };
   const registrarVenda = new RegistrarVenda({
     clienteRepository,
