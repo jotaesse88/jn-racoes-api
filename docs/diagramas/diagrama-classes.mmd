@@ -1,0 +1,62 @@
+---
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    fontFamily: Arial
+    primaryColor: "#eef5fb"
+    primaryBorderColor: "#426685"
+    primaryTextColor: "#163451"
+    lineColor: "#426685"
+    background: "#ffffff"
+  flowchart:
+    rankSpacing: 90
+  class:
+    rankSpacing: 85
+    nodeSpacing: 45
+---
+classDiagram
+    direction TB
+    class Cliente {
+        +UUID id
+        +String nome
+        +String telefone
+        +String email
+        +String endereco
+        +Date criadoEm
+        +constructor(Object)
+    }
+    class Venda {
+        +UUID id
+        +UUID clienteId
+        +Int subtotalCentavos
+        +Int descontoCentavos
+        +Int totalCentavos
+        +StatusVenda status
+        +Date dataVenda
+        +constructor(Object)
+    }
+    class Produto {
+        +UUID id
+        +Int codigo
+        +String nome
+        +String descricao
+        +String categoria
+        +Int precoCentavos
+        +Int quantidadeEmEstoque
+        +Date criadoEm
+        +Date atualizadoEm
+        +constructor(Object)
+    }
+    class ItemVenda {
+        +UUID id
+        +UUID vendaId
+        +UUID produtoId
+        +Int quantidade
+        +Int precoUnitarioCentavos
+        +Int subtotalCentavos
+        +constructor(Object)
+    }
+    Cliente "1" -- "0..*" Venda : realiza
+    Venda "1" *-- "1..*" ItemVenda : contém
+    Produto "1" -- "0..*" ItemVenda : figura em
