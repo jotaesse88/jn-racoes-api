@@ -15,22 +15,22 @@ Cada classe apresenta nome, atributos e operações. O sinal `+` indica visibili
 
 ### Responsabilidades das entidades
 
-| Entidade | Dados e regras |
-| --- | --- |
-| [Produto](../src/domain/entities/Produto.js) | Mantém nome, descrição, categoria, preço positivo, estoque não negativo e datas de criação e atualização. O código comercial é um inteiro positivo, independente do UUID. Pode estar ausente antes do cadastro. O [repositório](../src/infrastructure/repositories/PrismaProdutoRepository.js) incrementa a sequência e atribui o código, obrigatório e único no banco. |
-| [Cliente](../src/domain/entities/Cliente.js) | Reúne nome, telefone, e-mail, endereço e data de criação. O construtor converte o e-mail para minúsculas e valida seu formato. O banco garante a unicidade. |
-| [Venda](../src/domain/entities/Venda.js) | Registra cliente, data, valores e situação. O subtotal soma os subtotais dos itens. O construtor rejeita descontos superiores ao subtotal e calcula `totalCentavos = subtotalCentavos - descontoCentavos`. Os estados aceitos são `CONCLUIDA` (padrão) e `CANCELADA`. |
-| [ItemVenda](../src/domain/entities/ItemVenda.js) | Registra a quantidade e o preço unitário vigente na venda. Calcula `subtotalCentavos = quantidade × precoUnitarioCentavos`. Uma mudança posterior no preço do produto preserva o valor registrado no item. |
+| Entidade                                         | Dados e regras                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Produto](../src/domain/entities/Produto.js)     | Mantém nome, descrição, categoria, preço positivo, estoque não negativo e datas de criação e atualização. O código comercial é um inteiro positivo, independente do UUID. Pode estar ausente antes do cadastro. O [repositório](../src/infrastructure/repositories/PrismaProdutoRepository.js) incrementa a sequência e atribui o código, obrigatório e único no banco. |
+| [Cliente](../src/domain/entities/Cliente.js)     | Reúne nome, telefone, e-mail, endereço e data de criação. O construtor converte o e-mail para minúsculas e valida seu formato. O banco garante a unicidade.                                                                                                                                                                                                             |
+| [Venda](../src/domain/entities/Venda.js)         | Registra cliente, data, valores e situação. O subtotal soma os subtotais dos itens. O construtor rejeita descontos superiores ao subtotal e calcula `totalCentavos = subtotalCentavos - descontoCentavos`. Os estados aceitos são `CONCLUIDA` (padrão) e `CANCELADA`.                                                                                                   |
+| [ItemVenda](../src/domain/entities/ItemVenda.js) | Registra a quantidade e o preço unitário vigente na venda. Calcula `subtotalCentavos = quantidade × precoUnitarioCentavos`. Uma mudança posterior no preço do produto preserva o valor registrado no item.                                                                                                                                                              |
 
 ### Relacionamentos e cardinalidades
 
 A multiplicidade junto a cada classe indica quantas instâncias dela podem se relacionar com uma instância da outra extremidade.
 
-| Relação | Tipo | Leitura |
-| --- | --- | --- |
-| Cliente — Venda | Associação | Um cliente pode realizar de zero a muitas vendas (`0..*`). Cada venda referencia exatamente um cliente por `clienteId`. |
-| Venda ◆— ItemVenda | Composição | Uma venda registrada contém um ou mais itens (`1..*`). Cada item pertence exclusivamente a uma venda por `vendaId`. O losango preenchido marca o todo. |
-| Produto — ItemVenda | Associação | Um produto pode aparecer em zero ou muitos itens (`0..*`). Cada item referencia exatamente um produto por `produtoId`. |
+| Relação             | Tipo       | Leitura                                                                                                                                                |
+| ------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cliente — Venda     | Associação | Um cliente pode realizar de zero a muitas vendas (`0..*`). Cada venda referencia exatamente um cliente por `clienteId`.                                |
+| Venda ◆— ItemVenda  | Composição | Uma venda registrada contém um ou mais itens (`1..*`). Cada item pertence exclusivamente a uma venda por `vendaId`. O losango preenchido marca o todo. |
+| Produto — ItemVenda | Associação | Um produto pode aparecer em zero ou muitos itens (`0..*`). Cada item referencia exatamente um produto por `produtoId`.                                 |
 
 [RegistrarVenda](../src/application/useCases/RegistrarVenda.js) exige pelo menos um item e rejeita produtos repetidos na mesma venda. Assim, dez unidades de um produto ocupam um único item com quantidade dez. A coleção do Prisma, isoladamente, admite zero itens. A multiplicidade mínima do diagrama expressa a regra do caso de uso.
 
@@ -48,11 +48,11 @@ O padrão **Strategy** encapsula algoritmos intercambiáveis. [RegistrarVenda](.
 
 Ao executar a venda, o caso de uso passa um objeto `ContextoDesconto` com o subtotal em centavos e uma lista somente para leitura dos itens. O resultado deve ser um número inteiro entre zero e o subtotal.
 
-| Estratégia | Regra de cálculo |
-| --- | --- |
-| [SemDesconto](../src/domain/strategies/SemDesconto.js) | Ignora o contexto e retorna zero. Por isso, a assinatura concreta não declara parâmetros. |
-| [DescontoPercentual](../src/domain/strategies/DescontoPercentual.js) | Recebe um percentual de 0 a 100, inclusive. Usa apenas o subtotal do contexto e uma fração com numerador e denominador em `bigint` para arredondar o desconto ao centavo mais próximo. |
-| [DescontoPorQuantidade](../src/domain/strategies/DescontoPorQuantidade.js) | Soma as unidades de todos os itens. A partir de dez unidades, delega o cálculo a uma instância de `DescontoPercentual` configurada com 5%. Abaixo desse limite, retorna zero. |
+| Estratégia                                                                 | Regra de cálculo                                                                                                                                                                       |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [SemDesconto](../src/domain/strategies/SemDesconto.js)                     | Ignora o contexto e retorna zero. Por isso, a assinatura concreta não declara parâmetros.                                                                                              |
+| [DescontoPercentual](../src/domain/strategies/DescontoPercentual.js)       | Recebe um percentual de 0 a 100, inclusive. Usa apenas o subtotal do contexto e uma fração com numerador e denominador em `bigint` para arredondar o desconto ao centavo mais próximo. |
+| [DescontoPorQuantidade](../src/domain/strategies/DescontoPorQuantidade.js) | Soma as unidades de todos os itens. A partir de dez unidades, delega o cálculo a uma instância de `DescontoPercentual` configurada com 5%. Abaixo desse limite, retorna zero.          |
 
 A seta tracejada entre as duas últimas estratégias indica uma dependência. A instância de 5% fica no escopo do módulo. Por exemplo, uma venda com seis unidades de um produto e quatro de outro atinge o limite. Para um subtotal de R$ 120,00, o desconto é de R$ 6,00 e o total é de R$ 114,00.
 
