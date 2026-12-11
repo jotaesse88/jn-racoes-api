@@ -1,0 +1,73 @@
+---
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    fontFamily: Arial
+    primaryColor: "#eef5fb"
+    primaryBorderColor: "#426685"
+    primaryTextColor: "#163451"
+    lineColor: "#426685"
+    background: "#ffffff"
+  flowchart:
+    nodeSpacing: 28
+    rankSpacing: 55
+    curve: linear
+---
+flowchart TB
+    accTitle: Diagrama de pacotes e arquitetura da JN Rações API
+    accDescr: Dependências do código apontam para os componentes usados. A aplicação e a infraestrutura dependem dos contratos do domínio.
+
+    UI["Interface administrativa · public/<br/>HTML, CSS e JavaScript"]
+    APP["Express · app.js<br/>JSON, arquivos estáticos e montagem das rotas"]
+    COMP["Composição · comporControllers.js<br/>Injeta casos de uso, repositórios e estratégias"]
+
+    subgraph HTTP["Adaptadores HTTP · src/interfaces"]
+        API["Routes · api.js e sistema.js<br/>Registra endpoints da API e de saúde"]
+        VAL["Validators e Middlewares<br/>Zod, entrada validada e tratamento de erros"]
+        CTRL["Controllers · cliente, produto e venda<br/>Delegam operações e respondem em HTTP"]
+        DOC["Routes · documentacao.js<br/>Swagger UI e swagger.json"]
+    end
+
+    subgraph APLICACAO["Aplicação · src/application"]
+        UC["Use Cases<br/>Coordenam as operações de negócio"]
+    end
+
+    subgraph DOMINIO["Domínio · src/domain"]
+        ENT["Entities<br/>Cliente, Produto, Venda e ItemVenda"]
+        STR["Strategies<br/>Contrato e estratégias de desconto"]
+        PORT["Repositories<br/>Contratos JSDoc e ErroRepositorio"]
+    end
+
+    subgraph INFRA["Infraestrutura · src/infrastructure"]
+        REP["Repositories<br/>Adaptadores Prisma para cliente, produto e venda"]
+        ORM["Database · prismaClient.js<br/>Prisma Client e adaptador better-sqlite3"]
+    end
+    DB[("SQLite<br/>Armazenamento persistente")]
+
+    UI ==>|"HTTP /api"| API
+    APP -.->|"serve public/"| UI
+    APP -.-> API
+    APP -.-> DOC
+    APP -.-> VAL
+    APP -.-> COMP
+    API -.-> VAL
+    API -.->|"registra handlers"| CTRL
+    CTRL -.->|"usa casos injetados"| UC
+    COMP -.-> CTRL & UC & REP & STR
+    UC -.-> ENT & PORT & STR
+    VAL -.-> ENT & PORT
+    REP -.-> ENT & ORM
+    REP -..->|"implementa contratos"| PORT
+    STR -.->|"contexto em JSDoc"| ENT
+    PORT -.->|"tipos JSDoc"| ENT
+    ORM ==>|"SQL via adaptador"| DB
+
+    classDef pacote fill:#eef5fb,stroke:#426685,color:#163451;
+    classDef externo fill:#fff,stroke:#426685,color:#163451;
+    class APP,COMP,API,VAL,CTRL,DOC,UC,ENT,STR,PORT,REP,ORM pacote;
+    class UI,DB externo;
+    style HTTP fill:#fff,stroke:#a7bacb,color:#163451
+    style APLICACAO fill:#fff,stroke:#a7bacb,color:#163451
+    style DOMINIO fill:#f3f8fd,stroke:#426685,color:#163451
+    style INFRA fill:#fff,stroke:#a7bacb,color:#163451
