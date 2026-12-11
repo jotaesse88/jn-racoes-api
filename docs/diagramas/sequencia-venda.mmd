@@ -1,0 +1,117 @@
+---
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    fontFamily: Arial
+    primaryColor: "#eef5fb"
+    primaryBorderColor: "#426685"
+    primaryTextColor: "#163451"
+    lineColor: "#426685"
+    background: "#ffffff"
+    actorBkg: "#eef5fb"
+    actorBorder: "#426685"
+    actorTextColor: "#163451"
+    actorLineColor: "#a7bacb"
+    signalColor: "#426685"
+    signalTextColor: "#163451"
+    labelBoxBkgColor: "#eef5fb"
+    labelBoxBorderColor: "#426685"
+    labelTextColor: "#163451"
+    loopTextColor: "#163451"
+    noteBkgColor: "#eef5fb"
+    noteBorderColor: "#426685"
+    noteTextColor: "#163451"
+  sequence:
+    actorMargin: 38
+    boxMargin: 10
+    messageMargin: 20
+    mirrorActors: true
+    wrap: true
+---
+sequenceDiagram
+    accTitle: Sequência de registro de venda na JN Rações API
+    accDescr: Fluxo da validação da requisição à gravação da venda, com os cenários de estoque insuficiente antes e durante a transação.
+    participant UI as Painel administrativo
+    participant HTTP as Express e Routes
+    participant Z as validar e Zod
+    participant C as VendaController
+    participant U as RegistrarVenda
+    participant S as Estratégia de desconto
+    participant L as Repositórios de cliente e produto
+    participant R as Repositório de vendas
+    participant P as Prisma Client
+    participant D as SQLite
+
+    UI->>HTTP: POST /api/vendas (clienteId, itens, desconto)
+    HTTP->>HTTP: Interpreta o JSON com express.json()
+    HTTP->>Z: validar com o esquema registroVenda
+    alt Entrada inválida no esquema
+        Z-->>HTTP: ZodError
+        HTTP-->>UI: tratarErros responde 400 DADOS_INVALIDOS
+    else Entrada válida
+        Z-->>HTTP: Grava res.locals.entrada e chama next()
+        HTTP->>C: registrar(req, res)
+        Note over C,U: criarRegistro(desconto) injeta os repositórios e a estratégia selecionada
+        C->>U: executar({ clienteId, itens })
+        U->>U: Valida itens e rejeita produtos repetidos
+        U->>L: Cliente: buscarPorId(clienteId)
+        L->>P: cliente.findUnique
+        P->>D: Consulta cliente
+        L-->>U: Cliente ou null
+        opt Cliente encontrado
+            loop Por item, até o primeiro erro
+                U->>L: Produto: buscarPorId(produtoId)
+                L->>P: produto.findUnique
+                P->>D: Consulta produto
+                L-->>U: Produto com preço e estoque, ou null
+                U->>U: Confere existência e quantidade disponível
+            end
+        end
+
+        alt Cliente ou produto ausente
+            U-->>C: ErroRepositorio NAO_ENCONTRADO
+            C-->>HTTP: Rejeição encaminhada a tratarErros
+            HTTP-->>UI: 404 NAO_ENCONTRADO
+        else Estoque insuficiente na consulta
+            U-->>C: ErroRepositorio ESTOQUE_INSUFICIENTE
+            C-->>HTTP: Rejeição encaminhada a tratarErros
+            HTTP-->>UI: 409 ESTOQUE_INSUFICIENTE
+        else Cliente e produtos encontrados, estoque suficiente na consulta
+            U->>S: calcular({ subtotalCentavos, itens })
+            S-->>U: Desconto em centavos
+            U->>U: Monta Venda e ajustes de estoque
+            U->>R: PrismaVendaRepository.registrar(venda, itens, ajustes)
+            R->>P: Abre $transaction
+            P->>D: Inicia transação
+            R->>P: venda.create com criação dos itens
+            P->>D: Insere venda e itens
+            loop Por ajuste, até o primeiro erro
+                R->>P: ajustarEstoque chama updateManyAndReturn
+                P->>D: Decrementa se estoque ≥ quantidade
+                D-->>P: Resultado da baixa condicional
+                P-->>R: Estoque atualizado ou nenhum registro
+                opt Baixa sem registro afetado
+                    R->>P: produto.findUnique
+                    P->>D: Confere se o produto existe
+                end
+            end
+            alt Produto existente com saldo insuficiente na baixa
+                R-->>P: Callback lança ESTOQUE_INSUFICIENTE
+                P->>D: Rollback da venda, itens e baixas
+                P-->>R: Transação rejeitada
+                R-->>U: ErroRepositorio ESTOQUE_INSUFICIENTE
+                U-->>C: Propaga o erro
+                C-->>HTTP: Rejeição encaminhada a tratarErros
+                HTTP-->>UI: 409 ESTOQUE_INSUFICIENTE
+            else Todas as baixas efetuadas
+                R-->>P: Callback devolve venda e itens mapeados
+                P->>D: Commit
+                P-->>R: Registro confirmado
+                R-->>U: Venda e itens
+                U-->>C: Venda e itens
+                C-->>UI: 201, JSON e Location /api/vendas/{id}
+                UI->>UI: Exibe confirmação e recarrega produtos
+            end
+        end
+    end
